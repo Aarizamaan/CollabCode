@@ -1,220 +1,201 @@
 package com.collabcode.websocket;
 
-import com.collabcode.model.DocumentSnapshot;
-import com.collabcode.model.User;
-import com.collabcode.repository.UserRepository;
-import com.collabcode.security.JwtUtil;
-import com.collabcode.service.DocumentService;
-import com.collabcode.service.PresenceService;
+import com.collabcode.websocket.yjs.YjsProtocol;
+import com.collabcode.websocket.yjs.YjsRoom;
+import com.collabcode.websocket.yjs.YjsRoomManager;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.BinaryMessage;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.BinaryWebSocketHandler;
 
-import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.util.Arrays;
 import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Handles raw binary WebSocket connections for Yjs document synchronization.
- *
- * Protocol:
- * - Message type 0: Yjs sync update (broadcast to other clients)
- * - Message type 1: Yjs awareness update (broadcast to other clients)
- * - Message type 2: Document snapshot (for persistence)
- *
- * The server acts as a relay — it does not maintain a full Yjs document in memory.
- * It broadcasts incoming updates to all other connected clients in the same room.
+ * Single binary WebSocket handler for Yjs CRDT sync, awareness (cursors & presence),
+ * epoch-verified ack compaction, and room control notifications.
  */
 @Component
 public class YjsWebSocketHandler extends BinaryWebSocketHandler {
 
     private static final Logger log = LoggerFactory.getLogger(YjsWebSocketHandler.class);
 
-    // roomCode -> set of sessions
-    private final Map<String, Set<WebSocketSession>> roomSessions = new ConcurrentHashMap<>();
+    private final YjsRoomManager roomManager;
+    private final ObjectMapper objectMapper;
+    private final int maxBinaryMessageBytes;
 
-    // sessionId -> roomCode
-    private final Map<String, String> sessionRoomMap = new ConcurrentHashMap<>();
-
-    // sessionId -> username
-    private final Map<String, String> sessionUserMap = new ConcurrentHashMap<>();
-
-    private final DocumentService documentService;
-    private final PresenceService presenceService;
-    private final JwtUtil jwtUtil;
-    private final UserRepository userRepository;
-
-    public YjsWebSocketHandler(DocumentService documentService,
-                                PresenceService presenceService,
-                                JwtUtil jwtUtil,
-                                UserRepository userRepository) {
-        this.documentService = documentService;
-        this.presenceService = presenceService;
-        this.jwtUtil = jwtUtil;
-        this.userRepository = userRepository;
+    public YjsWebSocketHandler(YjsRoomManager roomManager,
+                               ObjectMapper objectMapper,
+                               @Value("${app.yjs.max-binary-message-bytes:2097152}") int maxBinaryMessageBytes) {
+        this.roomManager = roomManager;
+        this.objectMapper = objectMapper;
+        this.maxBinaryMessageBytes = maxBinaryMessageBytes;
     }
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) throws Exception {
-        String roomCode = extractRoomCode(session);
-        String token = extractToken(session);
+        String roomCode = (String) session.getAttributes().get(YjsHandshakeInterceptor.ATTR_ROOM_CODE);
+        String username = (String) session.getAttributes().get(YjsHandshakeInterceptor.ATTR_USERNAME);
 
-        if (token == null || !jwtUtil.validateToken(token)) {
-            log.warn("Invalid or missing JWT for WebSocket connection");
+        if (roomCode == null || username == null) {
             session.close(CloseStatus.POLICY_VIOLATION);
             return;
         }
 
-        String username = jwtUtil.extractUsername(token);
-        User user = userRepository.findByUsername(username).orElse(null);
-        if (user == null) {
-            log.warn("User not found for token: {}", username);
-            session.close(CloseStatus.POLICY_VIOLATION);
-            return;
+        YjsRoom room = roomManager.getOrLoadRoom(roomCode);
+        WebSocketSession decorated = room.addSession(session, username);
+
+        log.info("User '{}' connected to Yjs room '{}' (session={})", username, roomCode, session.getId());
+
+        byte[] initPayload = room.buildInitPayloadForSession(session.getId());
+        YjsRoomManager.sendSafe(decorated, new BinaryMessage(initPayload));
+
+        if (room.isReadOnly()) {
+            String json = objectMapper.writeValueAsString(Map.of(
+                    "type", "READ_ONLY_CHANGED",
+                    "readOnly", true
+            ));
+            YjsRoomManager.sendSafe(decorated, new BinaryMessage(YjsProtocol.encodeControlEvent(json)));
         }
-
-        if (roomCode == null) {
-            log.warn("No room code in WebSocket URL");
-            session.close(CloseStatus.POLICY_VIOLATION);
-            return;
-        }
-
-        // Register session
-        roomSessions.computeIfAbsent(roomCode, k -> ConcurrentHashMap.newKeySet()).add(session);
-        sessionRoomMap.put(session.getId(), roomCode);
-        sessionUserMap.put(session.getId(), username);
-
-        // Track presence
-        presenceService.addUser(roomCode, username, user.getId());
-
-        log.info("User '{}' connected to room '{}' (session: {})", username, roomCode, session.getId());
-
-        // Send existing document snapshot to the new client
-        sendSnapshot(session, roomCode);
     }
 
     @Override
     protected void handleBinaryMessage(WebSocketSession session, BinaryMessage message) throws Exception {
-        String roomCode = sessionRoomMap.get(session.getId());
-        if (roomCode == null) return;
+        String roomCode = (String) session.getAttributes().get(YjsHandshakeInterceptor.ATTR_ROOM_CODE);
+        String username = (String) session.getAttributes().get(YjsHandshakeInterceptor.ATTR_USERNAME);
+        if (roomCode == null || username == null) return;
 
-        ByteBuffer payload = message.getPayload();
-        byte[] data = new byte[payload.remaining()];
-        payload.get(data);
+        YjsRoom room = roomManager.getActiveRoom(roomCode);
+        if (room == null) return;
 
-        // Check message type (first byte)
-        if (data.length > 0) {
-            int messageType = data[0] & 0xFF;
-
-            if (messageType == 2) {
-                // Snapshot message — persist the document
-                byte[] snapshotData = new byte[data.length - 1];
-                System.arraycopy(data, 1, snapshotData, 0, data.length - 1);
-                documentService.saveSnapshot(roomCode, snapshotData);
-                log.debug("Saved snapshot for room '{}' ({} bytes)", roomCode, snapshotData.length);
-                return;
-            }
+        if (!room.allowInboundMessage(session.getId())) {
+            log.warn("WebSocket message rate limit exceeded for user '{}' in room '{}'", username, roomCode);
+            sendControlError(session, "Message rate limit exceeded. Slow down briefly.");
+            return;
         }
 
-        // Broadcast to all other sessions in the room
-        Set<WebSocketSession> sessions = roomSessions.get(roomCode);
-        if (sessions != null) {
-            BinaryMessage broadcastMessage = new BinaryMessage(data);
-            for (WebSocketSession s : sessions) {
-                if (s.isOpen() && !s.getId().equals(session.getId())) {
-                    try {
-                        synchronized (s) {
-                            s.sendMessage(broadcastMessage);
-                        }
-                    } catch (IOException e) {
-                        log.error("Failed to send message to session {}", s.getId(), e);
-                    }
-                }
+        ByteBuffer payload = message.getPayload();
+        if (payload.remaining() == 0) return;
+        if (payload.remaining() > maxBinaryMessageBytes) {
+            log.warn("Rejected oversized WS payload ({} bytes) from user '{}' in room '{}'",
+                    payload.remaining(), username, roomCode);
+            session.close(CloseStatus.TOO_BIG_TO_PROCESS);
+            return;
+        }
+
+        byte[] frame = new byte[payload.remaining()];
+        payload.get(frame);
+        byte messageType = frame[0];
+
+        switch (messageType) {
+            case YjsProtocol.MSG_SYNC_UPDATE -> handleSyncUpdate(session, room, username, frame);
+            case YjsProtocol.MSG_AWARENESS -> broadcastToOthers(session, room, frame, null);
+            case YjsProtocol.MSG_COMPACT_STATE -> handleCompactState(session, room, username, frame);
+            case YjsProtocol.MSG_REGISTER_CLIENT -> handleRegisterClient(session, room, frame);
+            default -> log.warn("Unknown Yjs frame type {} from user '{}' in room '{}'",
+                    messageType & 0xFF, username, roomCode);
+        }
+    }
+
+    private void handleSyncUpdate(WebSocketSession session, YjsRoom room, String username, byte[] frame) {
+        if (frame.length <= 1) return;
+
+        if (!room.canWrite(username)) {
+            log.debug("Dropped write update from non-host '{}' in read-only room '{}'", username, room.getRoomCode());
+            sendControlError(session, "Room is in host-only editing mode.");
+            return;
+        }
+
+        byte[] updateBytes = Arrays.copyOfRange(frame, 1, frame.length);
+        if (!YjsProtocol.isPlausibleYjsUpdate(updateBytes)) {
+            log.warn("Dropped malformed Yjs update from '{}' in room '{}'", username, room.getRoomCode());
+            return;
+        }
+
+        long seq = room.appendUpdate(updateBytes);
+        byte[] outbound = YjsProtocol.encodeSyncUpdate(seq, updateBytes);
+        broadcastToOthers(session, room, outbound, seq);
+    }
+
+    private void handleCompactState(WebSocketSession session, YjsRoom room, String username, byte[] frame) {
+        if (!room.canWrite(username)) {
+            return;
+        }
+        try {
+            YjsProtocol.CompactPayload compact = YjsProtocol.decodeCompactState(frame);
+            boolean accepted = room.compact(session.getId(), compact.epoch(), compact.ackSeq(), compact.state());
+            if (!accepted) {
+                log.debug("Ignored stale or invalid compact frame (epoch={}, ack={}) from '{}' in room '{}'",
+                        compact.epoch(), compact.ackSeq(), username, room.getRoomCode());
             }
+        } catch (IllegalArgumentException ex) {
+            log.warn("Malformed compact frame from '{}' in room '{}': {}", username, room.getRoomCode(), ex.getMessage());
+        }
+    }
+
+    private void handleRegisterClient(WebSocketSession session, YjsRoom room, byte[] frame) {
+        try {
+            long clientId = YjsProtocol.decodeClientId(frame);
+            room.registerAwarenessClientId(session.getId(), clientId);
+        } catch (IllegalArgumentException ex) {
+            log.warn("Malformed register-client frame in room '{}'", room.getRoomCode());
+        }
+    }
+
+    private void broadcastToOthers(WebSocketSession sender, YjsRoom room, byte[] frame, Long seqIfSync) {
+        BinaryMessage outbound = new BinaryMessage(frame);
+        for (YjsRoom.SessionParticipant p : room.getParticipants()) {
+            WebSocketSession s = p.getSession();
+            if (!s.getId().equals(sender.getId())) {
+                if (seqIfSync != null) {
+                    room.recordSentSeq(s.getId(), seqIfSync);
+                }
+                YjsRoomManager.sendSafe(s, outbound);
+            }
+        }
+    }
+
+    private void sendControlError(WebSocketSession session, String errorMessage) {
+        try {
+            String json = objectMapper.writeValueAsString(Map.of(
+                    "type", "ERROR",
+                    "message", errorMessage
+            ));
+            YjsRoomManager.sendSafe(session, new BinaryMessage(YjsProtocol.encodeControlEvent(json)));
+        } catch (Exception ignored) {
         }
     }
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
-        String roomCode = sessionRoomMap.remove(session.getId());
-        String username = sessionUserMap.remove(session.getId());
+        String roomCode = (String) session.getAttributes().get(YjsHandshakeInterceptor.ATTR_ROOM_CODE);
+        String username = (String) session.getAttributes().get(YjsHandshakeInterceptor.ATTR_USERNAME);
+        if (roomCode == null) return;
 
-        if (roomCode != null) {
-            Set<WebSocketSession> sessions = roomSessions.get(roomCode);
-            if (sessions != null) {
-                sessions.remove(session);
-                if (sessions.isEmpty()) {
-                    roomSessions.remove(roomCode);
-                }
-            }
+        YjsRoom room = roomManager.getActiveRoom(roomCode);
+        if (room == null) return;
 
-            if (username != null) {
-                presenceService.removeUser(roomCode, username);
-                log.info("User '{}' disconnected from room '{}' (status: {})", username, roomCode, status);
-            }
+        YjsRoom.SessionParticipant participant = room.removeSession(session);
+        if (participant != null && participant.getAwarenessClientId() != null) {
+            roomManager.broadcastControlEvent(roomCode, Map.of(
+                    "type", "PEER_LEFT",
+                    "clientId", participant.getAwarenessClientId()
+            ));
         }
+
+        log.info("User '{}' disconnected from Yjs room '{}' (status={})", username, roomCode, status);
+        roomManager.evictIfEmpty(roomCode);
     }
 
     @Override
     public void handleTransportError(WebSocketSession session, Throwable exception) {
-        log.error("Transport error for session {}: {}", session.getId(), exception.getMessage());
+        log.error("WebSocket transport error for session {}: {}", session.getId(), exception.getMessage());
         afterConnectionClosed(session, CloseStatus.SERVER_ERROR);
-    }
-
-    private void sendSnapshot(WebSocketSession session, String roomCode) {
-        try {
-            Optional<DocumentSnapshot> snapshot = documentService.getSnapshot(roomCode);
-            if (snapshot.isPresent() && snapshot.get().getDocumentData() != null) {
-                byte[] docData = snapshot.get().getDocumentData();
-                // Prefix with message type 3 (snapshot delivery)
-                byte[] message = new byte[docData.length + 1];
-                message[0] = 3;
-                System.arraycopy(docData, 0, message, 1, docData.length);
-                synchronized (session) {
-                    session.sendMessage(new BinaryMessage(message));
-                }
-                log.debug("Sent snapshot to session {} ({} bytes)", session.getId(), docData.length);
-            }
-        } catch (IOException e) {
-            log.error("Failed to send snapshot to session {}", session.getId(), e);
-        }
-    }
-
-    private String extractRoomCode(WebSocketSession session) {
-        String path = session.getUri() != null ? session.getUri().getPath() : "";
-        // Path format: /ws/yjs/{roomCode}
-        String[] parts = path.split("/");
-        if (parts.length >= 4) {
-            return parts[3];
-        }
-        return null;
-    }
-
-    private String extractToken(WebSocketSession session) {
-        String query = session.getUri() != null ? session.getUri().getQuery() : null;
-        if (query != null) {
-            for (String param : query.split("&")) {
-                String[] kv = param.split("=", 2);
-                if (kv.length == 2 && "token".equals(kv[0])) {
-                    return kv[1];
-                }
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Get the number of active sessions in a room (for monitoring).
-     */
-    public int getSessionCount(String roomCode) {
-        Set<WebSocketSession> sessions = roomSessions.get(roomCode);
-        return sessions != null ? sessions.size() : 0;
     }
 }

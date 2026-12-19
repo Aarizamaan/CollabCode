@@ -3,10 +3,12 @@ package com.collabcode.service;
 import com.collabcode.dto.AuthResponse;
 import com.collabcode.dto.LoginRequest;
 import com.collabcode.dto.RegisterRequest;
+import com.collabcode.exception.ConflictException;
 import com.collabcode.model.User;
 import com.collabcode.repository.UserRepository;
 import com.collabcode.security.JwtUtil;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -30,21 +32,24 @@ public class AuthService {
     }
 
     public AuthResponse register(RegisterRequest request) {
-        if (userRepository.existsByUsername(request.getUsername())) {
-            throw new IllegalArgumentException("Username already taken");
+        String normalizedUsername = request.getUsername().trim();
+        String normalizedEmail = request.getEmail().trim().toLowerCase();
+
+        if (userRepository.existsByUsername(normalizedUsername)) {
+            throw new ConflictException("Username already taken");
         }
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Email already registered");
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            throw new ConflictException("Email already registered");
         }
 
         User user = User.builder()
-                .username(request.getUsername())
-                .email(request.getEmail())
+                .username(normalizedUsername)
+                .email(normalizedEmail)
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
+                .authProvider("LOCAL")
                 .build();
 
         user = userRepository.save(user);
-
         String token = jwtUtil.generateToken(user.getUsername());
 
         return AuthResponse.builder()
@@ -56,12 +61,16 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
+        User user = userRepository.findByUsername(request.getUsername().trim())
+                .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
+
+        if (user.getPasswordHash() == null || user.getPasswordHash().isBlank()) {
+            throw new BadCredentialsException("This account uses Google Sign-In. Please continue with Google.");
+        }
+
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        request.getUsername(), request.getPassword()));
-
-        User user = userRepository.findByUsername(request.getUsername())
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                        user.getUsername(), request.getPassword()));
 
         String token = jwtUtil.generateToken(user.getUsername());
 

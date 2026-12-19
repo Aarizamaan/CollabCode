@@ -21,4 +21,6 @@ public class RoomResponse {
     private Instant createdAt;
     private List<String> participants;
     private String language;
+    private boolean locked;
+    private boolean readOnly;
 }

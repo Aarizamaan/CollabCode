@@ -1,7 +1,3 @@
--- ============================================
--- Collaborative Code Editor — Database Schema
--- ============================================
-
 CREATE TABLE IF NOT EXISTS users (
     id              BIGSERIAL PRIMARY KEY,
     username        VARCHAR(50) UNIQUE NOT NULL,
@@ -35,9 +31,9 @@ CREATE TABLE IF NOT EXISTS document_snapshots (
     UNIQUE(room_id)
 );
 
--- Indexes for common queries
 CREATE INDEX IF NOT EXISTS idx_rooms_room_code ON rooms(room_code);
 CREATE INDEX IF NOT EXISTS idx_rooms_owner_id ON rooms(owner_id);
 CREATE INDEX IF NOT EXISTS idx_room_participants_room_id ON room_participants(room_id);
 CREATE INDEX IF NOT EXISTS idx_room_participants_user_id ON room_participants(user_id);
 CREATE INDEX IF NOT EXISTS idx_document_snapshots_room_id ON document_snapshots(room_id);
+

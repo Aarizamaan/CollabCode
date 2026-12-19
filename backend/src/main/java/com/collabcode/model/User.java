@@ -23,14 +23,24 @@ public class User {
     @Column(unique = true, nullable = false, length = 100)
     private String email;
 
-    @Column(name = "password_hash", nullable = false)
+    @Column(name = "password_hash")
     private String passwordHash;
+
+    @Column(name = "google_sub", unique = true)
+    private String googleSub;
+
+    @Builder.Default
+    @Column(name = "auth_provider", nullable = false, length = 20)
+    private String authProvider = "LOCAL";
 
     @Column(name = "created_at")
     private Instant createdAt;
 
     @PrePersist
     protected void onCreate() {
+        if (this.authProvider == null) {
+            this.authProvider = "LOCAL";
+        }
         this.createdAt = Instant.now();
     }
 }
