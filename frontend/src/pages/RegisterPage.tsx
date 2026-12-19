@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../hooks/useAuth';
+import { GoogleSignInButton } from '../components/GoogleSignInButton';
 
 export function RegisterPage() {
   const [username, setUsername] = useState('');
@@ -9,8 +10,25 @@ export function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
+
+  const handleGoogleCredential = useCallback(
+    async (credential: string) => {
+      setError('');
+      setLoading(true);
+      try {
+        await loginWithGoogle(credential);
+        navigate('/dashboard');
+      } catch (err: unknown) {
+        const apiError = err as { response?: { data?: { error?: string } } };
+        setError(apiError.response?.data?.error || 'Google sign-up failed.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [loginWithGoogle, navigate]
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,6 +154,8 @@ export function RegisterPage() {
               {loading ? 'Creating account...' : 'Create Account'}
             </button>
           </form>
+
+          <GoogleSignInButton onCredential={handleGoogleCredential} text="signup_with" />
 
           <p className="text-center text-sm text-gray-500 mt-4">
             Already have an account?{' '}

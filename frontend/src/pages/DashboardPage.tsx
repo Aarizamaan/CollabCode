@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { roomService } from '../services/roomService';
-import type { Room } from '../types';
-import { useAuth } from '../contexts/AuthContext';
+import { LANGUAGE_CONFIG, isSupportedLanguage, type Room } from '../types';
+import { useAuth } from '../hooks/useAuth';
 
 export function DashboardPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -15,19 +15,22 @@ export function DashboardPage() {
   const { user } = useAuth();
 
   useEffect(() => {
-    loadRooms();
+    let active = true;
+    roomService
+      .getUserRooms()
+      .then((userRooms) => {
+        if (active) setRooms(userRooms);
+      })
+      .catch((err) => {
+        console.error('Failed to load rooms:', err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
-
-  const loadRooms = async () => {
-    try {
-      const userRooms = await roomService.getUserRooms();
-      setRooms(userRooms);
-    } catch (err) {
-      console.error('Failed to load rooms:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleCreateRoom = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +67,6 @@ export function DashboardPage() {
       <Navbar />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Welcome */}
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-white">
             Welcome back, {user?.username}
@@ -80,9 +82,7 @@ export function DashboardPage() {
           </div>
         )}
 
-        {/* Actions */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-          {/* Create Room */}
           <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
             <h2 className="text-base font-semibold text-white mb-3">Create Room</h2>
             <form onSubmit={handleCreateRoom} className="flex gap-2">
@@ -104,7 +104,6 @@ export function DashboardPage() {
             </form>
           </div>
 
-          {/* Join Room */}
           <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
             <h2 className="text-base font-semibold text-white mb-3">Join Room</h2>
             <form onSubmit={handleJoinRoom} className="flex gap-2">
@@ -127,7 +126,6 @@ export function DashboardPage() {
           </div>
         </div>
 
-        {/* Room List */}
         <div>
           <h2 className="text-lg font-semibold text-white mb-4">Your Rooms</h2>
 
@@ -144,23 +142,33 @@ export function DashboardPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {rooms.map((room) => (
-                <button
-                  key={room.id}
-                  onClick={() => navigate(`/room/${room.roomCode}`)}
-                  className="bg-gray-900 border border-gray-800 rounded-xl p-4 text-left hover:border-gray-700 hover:bg-gray-900/80 transition-all group"
-                >
-                  <h3 className="text-sm font-medium text-white group-hover:text-indigo-400 transition-colors truncate">
-                    {room.name}
-                  </h3>
-                  <div className="flex items-center justify-between mt-2">
-                    <code className="text-xs text-gray-500 font-mono">{room.roomCode}</code>
-                    <span className="text-xs text-gray-600">
-                      {room.participants.length} member{room.participants.length !== 1 ? 's' : ''}
-                    </span>
-                  </div>
-                </button>
-              ))}
+              {rooms.map((room) => {
+                const langLabel = isSupportedLanguage(room.language)
+                  ? LANGUAGE_CONFIG[room.language].label
+                  : room.language;
+                return (
+                  <button
+                    key={room.id}
+                    onClick={() => navigate(`/room/${room.roomCode}`)}
+                    className="bg-gray-900 border border-gray-800 rounded-xl p-4 text-left hover:border-gray-700 hover:bg-gray-900/80 transition-all group"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-sm font-medium text-white group-hover:text-indigo-400 transition-colors truncate">
+                        {room.name}
+                      </h3>
+                      <span className="text-[11px] px-2 py-0.5 rounded bg-gray-800 text-gray-300 shrink-0">
+                        {langLabel}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between mt-2">
+                      <code className="text-xs text-gray-500 font-mono">{room.roomCode}</code>
+                      <span className="text-xs text-gray-600">
+                        {room.participants.length} member{room.participants.length !== 1 ? 's' : ''}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>

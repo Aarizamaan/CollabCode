@@ -1,34 +1,23 @@
-import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { useState, useEffect, useCallback, type ReactNode } from 'react';
 import { authService } from '../services/authService';
-import type { AuthResponse, LoginRequest, RegisterRequest } from '../types';
-
-interface AuthContextType {
-  user: { userId: number; username: string; email: string } | null;
-  isAuthenticated: boolean;
-  loading: boolean;
-  login: (data: LoginRequest) => Promise<void>;
-  register: (data: RegisterRequest) => Promise<void>;
-  logout: () => void;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { AuthContext } from './authContextDef';
+import type { AuthResponse, LoginRequest, RegisterRequest, User } from '../types';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<{ userId: number; username: string; email: string } | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(() => authService.getUser());
+  const loading = false;
 
   useEffect(() => {
-    // Restore session from localStorage
-    const savedUser = authService.getUser();
-    const token = authService.getToken();
-    if (savedUser && token) {
-      setUser(savedUser);
-    }
-    setLoading(false);
+    const handleUnauthorized = () => {
+      setUser(null);
+    };
+    window.addEventListener('collabcode:unauthorized', handleUnauthorized);
+    return () => {
+      window.removeEventListener('collabcode:unauthorized', handleUnauthorized);
+    };
   }, []);
 
-  const login = useCallback(async (data: LoginRequest) => {
-    const response: AuthResponse = await authService.login(data);
+  const applyAuth = useCallback((response: AuthResponse) => {
     authService.saveAuth(response);
     setUser({
       userId: response.userId,
@@ -37,15 +26,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const register = useCallback(async (data: RegisterRequest) => {
-    const response: AuthResponse = await authService.register(data);
-    authService.saveAuth(response);
-    setUser({
-      userId: response.userId,
-      username: response.username,
-      email: response.email,
-    });
-  }, []);
+  const login = useCallback(
+    async (data: LoginRequest) => {
+      const response = await authService.login(data);
+      applyAuth(response);
+    },
+    [applyAuth]
+  );
+
+  const register = useCallback(
+    async (data: RegisterRequest) => {
+      const response = await authService.register(data);
+      applyAuth(response);
+    },
+    [applyAuth]
+  );
+
+  const loginWithGoogle = useCallback(
+    async (credential: string) => {
+      const response = await authService.loginWithGoogle(credential);
+      applyAuth(response);
+    },
+    [applyAuth]
+  );
 
   const logout = useCallback(() => {
     authService.logout();
@@ -60,18 +63,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading,
         login,
         register,
+        loginWithGoogle,
         logout,
       }}
     >
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
 }
