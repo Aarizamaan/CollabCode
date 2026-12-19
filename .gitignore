@@ -1,10 +1,5 @@
 # === Project-specific exclusions ===
-# Sensitive config (contains DB credentials, secrets)
-**/application.yml
-**/application.yaml
-
-# Documentation (internal only)
-docs/
+# Local env files hold real credentials; application.yml is env-driven
 
 # === Java / Spring Boot (backend) ===
 backend/target/
@@ -38,7 +33,10 @@ Thumbs.db
 # === Environment files ===
 .env
 .env.*
+**/.env
+**/.env.*
 !.env.example
+!**/.env.example
 
 # === Misc ===
 *.log
