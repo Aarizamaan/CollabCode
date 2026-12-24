@@ -63,6 +63,10 @@ public class YjsWebSocketHandler extends BinaryWebSocketHandler {
             ));
             YjsRoomManager.sendSafe(decorated, new BinaryMessage(YjsProtocol.encodeControlEvent(json)));
         }
+
+        // Prompt existing peers to broadcast their current awareness (presence + cursor) immediately
+        String requestAwarenessJson = objectMapper.writeValueAsString(Map.of("type", "REQUEST_AWARENESS"));
+        broadcastToOthers(decorated, room, YjsProtocol.encodeControlEvent(requestAwarenessJson), null);
     }
 
     @Override

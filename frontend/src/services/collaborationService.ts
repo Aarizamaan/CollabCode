@@ -19,23 +19,28 @@ export const CURSOR_COLORS = [
   '#6366f1', // indigo
   '#10b981', // emerald
   '#f59e0b', // amber
-  '#ef4444', // red
+  '#ec4899', // pink
   '#06b6d4', // cyan
-  '#8b5cf6', // violet
+  '#a855f7', // purple
   '#f97316', // orange
-  '#14b8a6', // teal
+  '#3b82f6', // blue
+  '#eab308', // yellow
+  '#ef4444', // red
 ];
 
 export function getUserColor(username: string): string {
-  let hash = 0;
+  // FNV-1a 32-bit hash for well-distributed distinct colors
+  let hash = 2166136261;
   for (let i = 0; i < username.length; i++) {
-    hash = username.charCodeAt(i) + ((hash << 5) - hash);
+    hash ^= username.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
   }
-  return CURSOR_COLORS[Math.abs(hash) % CURSOR_COLORS.length];
+  return CURSOR_COLORS[(hash >>> 0) % CURSOR_COLORS.length];
 }
 
 export type ControlEvent =
   | { type: 'PEER_LEFT'; clientId: number }
+  | { type: 'REQUEST_AWARENESS' }
   | { type: 'READ_ONLY_CHANGED'; readOnly: boolean }
   | { type: 'ROOM_LOCKED'; locked: boolean }
   | { type: 'SNAPSHOT_RESTORED'; snapshotId?: number; restoredBy?: string }
@@ -330,6 +335,8 @@ export class CollaborationProvider {
       const event = JSON.parse(text) as ControlEvent;
       if (event.type === 'PEER_LEFT' && typeof event.clientId === 'number') {
         removeAwarenessStates(this.awareness, [event.clientId], 'remote');
+      } else if (event.type === 'REQUEST_AWARENESS') {
+        this.broadcastFullAwareness();
       } else if (event.type === 'READ_ONLY_CHANGED') {
         this.setReadOnly(event.readOnly);
       }

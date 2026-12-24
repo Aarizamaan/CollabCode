@@ -28,10 +28,10 @@ public class GeminiService {
 
     public GeminiService(ObjectMapper objectMapper,
                          @Value("${app.gemini.api-key:}") String apiKey,
-                         @Value("${app.gemini.model:gemini-2.5-flash}") String model) {
+                         @Value("${app.gemini.model:gemini-3.5-flash-lite}") String model) {
         this.objectMapper = objectMapper;
         this.apiKey = apiKey != null ? apiKey.trim() : "";
-        this.model = model != null && !model.isBlank() ? model.trim() : "gemini-2.5-flash";
+        this.model = model != null && !model.isBlank() ? model.trim() : "gemini-3.5-flash-lite";
 
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(5));

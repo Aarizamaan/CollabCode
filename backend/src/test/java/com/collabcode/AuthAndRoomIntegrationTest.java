@@ -114,7 +114,10 @@ class AuthAndRoomIntegrationTest {
                 } else if (bytes[0] == YjsProtocol.MSG_SYNC_UPDATE) {
                     bobUpdateFuture.complete(bytes);
                 } else if (bytes[0] == YjsProtocol.MSG_CONTROL_EVENT) {
-                    bobControlFuture.complete(new String(bytes, 1, bytes.length - 1, StandardCharsets.UTF_8));
+                    String json = new String(bytes, 1, bytes.length - 1, StandardCharsets.UTF_8);
+                    if (!json.contains("REQUEST_AWARENESS")) {
+                        bobControlFuture.complete(json);
+                    }
                 }
             }
         }, "ws://localhost:" + port + "/ws/yjs/" + roomCode + "?ticket=" + bobTicket).get(5, TimeUnit.SECONDS);
