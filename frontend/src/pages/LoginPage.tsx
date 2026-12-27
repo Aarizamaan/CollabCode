@@ -55,7 +55,7 @@ export function LoginPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
               </svg>
             </div>
-            <span className="text-white font-bold text-2xl">CollabCode</span>
+            <span className="text-white font-bold text-2xl">PlaitCode</span>
           </div>
           <p className="text-gray-500 text-sm">Sign in to start collaborating</p>
         </div>

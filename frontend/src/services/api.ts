@@ -32,7 +32,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !isAuthAttempt) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      window.dispatchEvent(new CustomEvent('collabcode:unauthorized'));
+      window.dispatchEvent(new CustomEvent('plaitcode:unauthorized'));
     }
     return Promise.reject(error);
   }

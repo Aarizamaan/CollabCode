@@ -1,6 +1,6 @@
 # WebSocket Wire Protocol (`/ws/yjs/{roomCode}`)
 
-CollabCode uses a **single binary WebSocket** for Yjs CRDT synchronization, remote cursor/presence awareness, ack-based log compaction, and room control events.
+PlaitCode uses a **single binary WebSocket** for Yjs CRDT synchronization, remote cursor/presence awareness, ack-based log compaction, and room control events.
 
 ## Handshake & Authentication
 

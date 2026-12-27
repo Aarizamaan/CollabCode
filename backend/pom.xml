@@ -11,10 +11,10 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.collabcode</groupId>
-    <artifactId>collab-code-editor</artifactId>
+    <groupId>com.plaitcode</groupId>
+    <artifactId>plaitcode</artifactId>
     <version>1.1.0</version>
-    <name>Collaborative Code Editor</name>
+    <name>PlaitCode</name>
     <description>Real-time collaborative code editor with Yjs CRDTs and AI Debug Agent</description>
 
     <properties>

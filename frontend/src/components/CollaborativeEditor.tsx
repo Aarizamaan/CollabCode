@@ -73,7 +73,7 @@ export function CollaborativeEditor({
   // Dynamically generate per-client remote cursor & label styles
   useEffect(() => {
     const styleEl = document.createElement('style');
-    styleEl.setAttribute('data-collabcode-cursors', 'true');
+    styleEl.setAttribute('data-plaitcode-cursors', 'true');
     document.head.appendChild(styleEl);
     styleRef.current = styleEl;
 

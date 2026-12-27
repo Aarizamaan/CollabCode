@@ -1,4 +1,4 @@
-# CollabCode — Real-Time Collaborative Code Editor & AI Debug Agent
+# PlaitCode — Real-Time Collaborative Code Editor & AI Debug Agent
 
 A full-stack real-time collaborative code editor built with **React 19**, **TypeScript**, **Monaco Editor**, **Yjs CRDTs**, **Spring Boot 3.3**, **PostgreSQL**, **Wandbox**, and **Google Gemini**.
 

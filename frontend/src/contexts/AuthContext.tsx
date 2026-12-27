@@ -11,9 +11,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const handleUnauthorized = () => {
       setUser(null);
     };
-    window.addEventListener('collabcode:unauthorized', handleUnauthorized);
+    window.addEventListener('plaitcode:unauthorized', handleUnauthorized);
     return () => {
-      window.removeEventListener('collabcode:unauthorized', handleUnauthorized);
+      window.removeEventListener('plaitcode:unauthorized', handleUnauthorized);
     };
   }, []);
 

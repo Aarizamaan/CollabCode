@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: collabcode-backend
+    name: plaitcode-backend
     runtime: docker
     rootDir: backend
     dockerfilePath: ./Dockerfile
