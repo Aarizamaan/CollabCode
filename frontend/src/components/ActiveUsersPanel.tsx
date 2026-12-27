@@ -20,46 +20,48 @@ export function ActiveUsersPanel({ users, currentUsername }: ActiveUsersPanelPro
   const uniqueUsers = Array.from(grouped.values());
 
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <div className="flex items-center gap-2 mb-3">
-        <div className="w-2 h-2 bg-emerald-400 rounded-full" />
-        <h3 className="text-sm font-medium text-gray-300">
-          Active Users ({uniqueUsers.length})
-        </h3>
+    <div className="pc-panel rounded-xl p-4">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <div className="w-2 h-2 bg-[#34D399] rounded-full" />
+          <h3 className="font-mono-code text-[11px] uppercase tracking-wider text-[#9499A6]">
+            Active Peers ({uniqueUsers.length})
+          </h3>
+        </div>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         {uniqueUsers.length === 0 ? (
-          <p className="text-xs text-gray-500">No users connected</p>
+          <p className="text-xs text-[#5C6270]">No peers connected</p>
         ) : (
           uniqueUsers.map(({ user, tabs }) => (
             <div
               key={user.username}
-              className="flex items-center gap-2.5 px-2 py-1.5 rounded-md hover:bg-gray-800/50 transition-colors"
+              className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-[#090A0D]/70 border border-white/[0.05]"
             >
               <div
-                className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-medium shrink-0"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-semibold shrink-0"
                 style={{ backgroundColor: user.color }}
               >
                 {user.username.charAt(0).toUpperCase()}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-gray-200 truncate flex items-center gap-1.5">
-                  <span className="truncate">{user.username}</span>
+                <p className="text-xs text-[#F2EFE9] truncate flex items-center gap-1.5">
+                  <span className="truncate font-medium">{user.username}</span>
                   {user.username === currentUsername && (
-                    <span className="text-gray-500 text-xs">(you)</span>
+                    <span className="text-[#7D8494] text-[11px]">(you)</span>
                   )}
                   {user.isHost && (
-                    <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-800/60">
+                    <span className="text-[10px] font-mono-code uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#E8A23B]/15 text-[#E8A23B] border border-[#E8A23B]/25">
                       Host
                     </span>
                   )}
                   {tabs > 1 && (
-                    <span className="text-[10px] text-gray-500">×{tabs}</span>
+                    <span className="font-mono-code text-[10px] text-[#7D8494]">×{tabs}</span>
                   )}
                 </p>
               </div>
-              <div className="w-2 h-2 rounded-full shrink-0 bg-emerald-400" />
+              <div className="w-2 h-2 rounded-full shrink-0 bg-[#34D399]" />
             </div>
           ))
         )}

@@ -4,11 +4,41 @@ import * as monaco from 'monaco-editor';
 import * as Y from 'yjs';
 import { MonacoBinding } from 'y-monaco';
 import { Awareness } from 'y-protocols/awareness';
+import { Lock } from 'lucide-react';
 import { LANGUAGE_CONFIG, type SupportedLanguage } from '../types';
 import { getUserColor } from '../services/collaborationService';
 
 // Use the locally bundled Monaco Editor instead of downloading a second copy from CDN
 loader.config({ monaco });
+
+let themeRegistered = false;
+function ensurePlaitTheme() {
+  if (themeRegistered) return;
+  monaco.editor.defineTheme('plait-obsidian', {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [
+      { token: 'comment', foreground: '626979', fontStyle: 'italic' },
+      { token: 'keyword', foreground: 'E8A23B' },
+      { token: 'string', foreground: '86EFAC' },
+      { token: 'number', foreground: '93C5FD' },
+      { token: 'type', foreground: 'FCD34D' },
+    ],
+    colors: {
+      'editor.background': '#07080B',
+      'editor.foreground': '#EFECE6',
+      'editor.lineHighlightBackground': '#11131A',
+      'editorLineNumber.foreground': '#4A5060',
+      'editorLineNumber.activeForeground': '#E8A23B',
+      'editorCursor.foreground': '#E8A23B',
+      'editor.selectionBackground': '#E8A23B30',
+      'editorGutter.background': '#07080B',
+      'editorWidget.background': '#111318',
+      'editorWidget.border': '#252934',
+    },
+  });
+  themeRegistered = true;
+}
 
 interface CollaborativeEditorProps {
   yText: Y.Text;
@@ -37,6 +67,8 @@ export function CollaborativeEditor({
   const styleRef = useRef<HTMLStyleElement | null>(null);
 
   const handleEditorMount: OnMount = (editor) => {
+    ensurePlaitTheme();
+    monaco.editor.setTheme('plait-obsidian');
     setEditorInstance(editor);
   };
 
@@ -86,20 +118,21 @@ export function CollaborativeEditor({
         const color = user.color || getUserColor(user.name);
         const label = escapeCssContent(user.name);
         rules.push(`
-          .yRemoteSelection-${clientId} { background-color: ${color}33; }
+          .yRemoteSelection-${clientId} { background-color: ${color}30; }
           .yRemoteSelectionHead-${clientId} { border-color: ${color}; }
           .yRemoteSelectionHead-${clientId}::after {
             content: "${label}";
             position: absolute;
-            top: -18px;
+            top: -19px;
             left: -2px;
             background-color: ${color};
             color: #ffffff;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
             font-size: 10px;
             font-weight: 600;
             line-height: 1;
-            padding: 2px 5px;
-            border-radius: 3px 3px 3px 0;
+            padding: 3px 6px;
+            border-radius: 4px 4px 4px 0;
             white-space: nowrap;
             pointer-events: none;
             z-index: 20;
@@ -122,16 +155,18 @@ export function CollaborativeEditor({
   }, [awareness]);
 
   return (
-    <div className="h-full w-full rounded-lg overflow-hidden border border-gray-800 relative">
+    <div className="h-full w-full rounded-xl overflow-hidden border border-white/[0.08] bg-[#07080B] relative shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
       {readOnly && (
-        <div className="bg-amber-950/80 border-b border-amber-800/60 px-3 py-1 text-xs text-amber-300 flex items-center justify-between">
+        <div className="bg-[#1B150A] border-b border-[#E8A23B]/25 px-3 py-1.5 text-[11px] font-mono-code text-[#F5C97B] flex items-center gap-2">
+          <Lock className="w-3 h-3 text-[#E8A23B]" />
           <span>Host-only editing mode is enabled (read-only)</span>
         </div>
       )}
       <Editor
-        height={readOnly ? 'calc(100% - 26px)' : '100%'}
+        height={readOnly ? 'calc(100% - 30px)' : '100%'}
         language={LANGUAGE_CONFIG[language].monacoId}
         theme="vs-dark"
+        beforeMount={() => ensurePlaitTheme()}
         onMount={handleEditorMount}
         options={{
           readOnly,

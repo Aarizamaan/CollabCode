@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { ArrowUpRight, FolderCode, Hash, Lock, Plus, Shield, Users } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { roomService } from '../services/roomService';
 import { LANGUAGE_CONFIG, isSupportedLanguage, type Room } from '../types';
@@ -63,116 +65,188 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-950">
+    <div className="min-h-screen bg-[#090A0D] text-[#F2EFE9] flex flex-col">
       <Navbar />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-white">
-            Welcome back, {user?.username}
-          </h1>
-          <p className="text-gray-500 text-sm mt-1">
-            Create or join a room to start collaborating
-          </p>
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        {/* Workspace Command Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-7 border-b border-white/[0.08]">
+          <div>
+            <div className="font-mono-code text-[11px] uppercase tracking-[0.18em] text-[#E8A23B] mb-1.5">
+              Workspace
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em]">
+              Welcome back,{' '}
+              <span className="font-editorial italic font-normal text-[#E8A23B]">
+                {user?.username}
+              </span>
+            </h1>
+            <p className="text-[#9499A6] text-sm mt-1">
+              Spin up a shared room or enter an 8-character invite code.
+            </p>
+          </div>
+
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#111318] border border-white/[0.08] font-mono-code text-xs text-[#9499A6] self-start sm:self-auto">
+            <span className="w-2 h-2 rounded-full bg-[#34D399]" />
+            <span>{rooms.length} active room{rooms.length !== 1 ? 's' : ''}</span>
+          </div>
         </div>
 
         {error && (
-          <div className="bg-red-950/50 border border-red-900/50 text-red-400 text-sm px-4 py-2.5 rounded-lg mb-6">
+          <div className="bg-[#F25F5C]/10 border border-[#F25F5C]/30 text-[#FECACA] text-xs px-4 py-3 rounded-xl mb-6">
             {error}
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-            <h2 className="text-base font-semibold text-white mb-3">Create Room</h2>
+        {/* Create & Join Action Strip */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
+          <div className="pc-panel rounded-2xl p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-display text-sm font-semibold text-[#F2EFE9] flex items-center gap-2">
+                <Plus className="w-4 h-4 text-[#E8A23B]" /> Create New Room
+              </h2>
+              <span className="font-mono-code text-[10px] uppercase tracking-wider text-[#5C6270]">
+                48h auto-expiry
+              </span>
+            </div>
             <form onSubmit={handleCreateRoom} className="flex gap-2">
               <input
                 type="text"
                 value={newRoomName}
                 onChange={(e) => setNewRoomName(e.target.value)}
-                placeholder="Room name"
+                placeholder="e.g. api-debug-session"
                 required
                 maxLength={100}
-                className="flex-1 bg-gray-800 border border-gray-700 text-white rounded-lg px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none transition-all placeholder-gray-600"
+                className="flex-1 bg-[#090A0D] border border-white/[0.1] text-[#F2EFE9] rounded-xl px-3.5 py-2.5 text-sm focus:border-[#E8A23B] focus:outline-none focus:ring-1 focus:ring-[#E8A23B]/40 transition-all placeholder-[#5C6270]"
               />
               <button
                 type="submit"
-                className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
+                className="bg-[#E8A23B] hover:bg-[#f0b152] text-[#090A0D] px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap"
               >
                 Create
               </button>
             </form>
           </div>
 
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-            <h2 className="text-base font-semibold text-white mb-3">Join Room</h2>
+          <div className="pc-panel rounded-2xl p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-display text-sm font-semibold text-[#F2EFE9] flex items-center gap-2">
+                <Hash className="w-4 h-4 text-[#34D399]" /> Join via Invite Code
+              </h2>
+              <span className="font-mono-code text-[10px] uppercase tracking-wider text-[#5C6270]">
+                8-char code
+              </span>
+            </div>
             <form onSubmit={handleJoinRoom} className="flex gap-2">
               <input
                 type="text"
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value)}
-                placeholder="Enter room code"
+                placeholder="HK6KYYL9"
                 required
                 maxLength={20}
-                className="flex-1 bg-gray-800 border border-gray-700 text-white rounded-lg px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none transition-all placeholder-gray-600 font-mono tracking-wider uppercase"
+                className="flex-1 bg-[#090A0D] border border-white/[0.1] text-[#F2EFE9] rounded-xl px-3.5 py-2.5 text-sm focus:border-[#34D399] focus:outline-none focus:ring-1 focus:ring-[#34D399]/35 transition-all placeholder-[#5C6270] font-mono-code tracking-wider uppercase"
               />
               <button
                 type="submit"
-                className="bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors border border-gray-700 whitespace-nowrap"
+                className="bg-[#171A21] hover:bg-[#1f242e] text-[#F2EFE9] px-4 py-2.5 rounded-xl text-xs font-medium transition-colors border border-white/[0.1] whitespace-nowrap"
               >
-                Join
+                Join Room
               </button>
             </form>
           </div>
         </div>
 
+        {/* Rooms Grid */}
         <div>
-          <h2 className="text-lg font-semibold text-white mb-4">Your Rooms</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="font-display text-base font-semibold text-[#F2EFE9]">Your Rooms</h2>
+            <span className="font-mono-code text-[11px] text-[#5C6270]">
+              Click any tile to launch editor
+            </span>
+          </div>
 
           {loading ? (
-            <div className="text-center py-12">
-              <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto" />
+            <div className="py-16 flex justify-center">
+              <div className="w-6 h-6 border-2 border-[#E8A23B] border-t-transparent rounded-full animate-spin" />
             </div>
           ) : rooms.length === 0 ? (
-            <div className="text-center py-12 bg-gray-900 border border-gray-800 rounded-xl">
-              <svg className="w-12 h-12 text-gray-700 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-              </svg>
-              <p className="text-gray-500 text-sm">No rooms yet. Create one to get started!</p>
+            <div className="pc-panel rounded-2xl py-14 px-6 text-center">
+              <FolderCode className="w-10 h-10 text-[#5C6270] mx-auto mb-3" />
+              <p className="text-sm text-[#D6D3CC] font-medium">No collaborative rooms yet</p>
+              <p className="text-xs text-[#7D8494] mt-1">
+                Create your first room above or join a teammate using their 8-character code.
+              </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {rooms.map((room) => {
-                const langLabel = isSupportedLanguage(room.language)
-                  ? LANGUAGE_CONFIG[room.language].label
-                  : room.language;
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {rooms.map((room, idx) => {
+                const langMeta = isSupportedLanguage(room.language)
+                  ? LANGUAGE_CONFIG[room.language]
+                  : null;
+                const langLabel = langMeta ? langMeta.label : room.language;
+                const isHost = room.ownerUsername === user?.username;
+
                 return (
-                  <button
+                  <motion.button
                     key={room.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2, delay: Math.min(idx * 0.03, 0.25) }}
                     onClick={() => navigate(`/room/${room.roomCode}`)}
-                    className="bg-gray-900 border border-gray-800 rounded-xl p-4 text-left hover:border-gray-700 hover:bg-gray-900/80 transition-all group"
+                    className="pc-panel rounded-2xl p-4 text-left hover:border-[#E8A23B]/40 hover:bg-[#14171F] transition-all group flex flex-col justify-between gap-4"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-medium text-white group-hover:text-indigo-400 transition-colors truncate">
-                        {room.name}
-                      </h3>
-                      <span className="text-[11px] px-2 py-0.5 rounded bg-gray-800 text-gray-300 shrink-0">
-                        {langLabel}
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-display text-sm font-semibold text-[#F2EFE9] group-hover:text-[#E8A23B] transition-colors truncate">
+                          {room.name}
+                        </h3>
+                        <ArrowUpRight className="w-4 h-4 text-[#5C6270] group-hover:text-[#E8A23B] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-mono-code px-2 py-0.5 rounded-md bg-[#090A0D] border border-white/[0.08] text-[#D6D3CC]">
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              langMeta?.runnable ? 'bg-[#34D399]' : 'bg-[#7D8494]'
+                            }`}
+                          />
+                          {langLabel}
+                        </span>
+                        {isHost && (
+                          <span className="text-[10px] font-mono-code uppercase px-1.5 py-0.5 rounded bg-[#E8A23B]/15 text-[#E8A23B] border border-[#E8A23B]/25">
+                            Host
+                          </span>
+                        )}
+                        {room.locked && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-[#F25F5C]/12 text-[#FECACA] border border-[#F25F5C]/25">
+                            <Lock className="w-2.5 h-2.5" /> Locked
+                          </span>
+                        )}
+                        {room.readOnly && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-amber-500/12 text-amber-200 border border-amber-500/25">
+                            <Shield className="w-2.5 h-2.5" /> Read-only
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-3 border-t border-white/[0.06]">
+                      <code className="text-xs font-mono-code text-[#9499A6] tracking-wider">
+                        {room.roomCode}
+                      </code>
+                      <span className="inline-flex items-center gap-1 text-xs text-[#7D8494]">
+                        <Users className="w-3.5 h-3.5" />
+                        {room.participants.length}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between mt-2">
-                      <code className="text-xs text-gray-500 font-mono">{room.roomCode}</code>
-                      <span className="text-xs text-gray-600">
-                        {room.participants.length} member{room.participants.length !== 1 ? 's' : ''}
-                      </span>
-                    </div>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
           )}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

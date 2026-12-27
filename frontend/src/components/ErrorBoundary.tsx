@@ -23,15 +23,15 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-gray-950 flex items-center justify-center px-4">
-          <div className="max-w-md w-full bg-gray-900 border border-gray-800 rounded-xl p-6 text-center space-y-4">
-            <h1 className="text-lg font-semibold text-white">Something went wrong</h1>
-            <p className="text-sm text-gray-400">{this.state.message}</p>
+        <div className="min-h-screen bg-[#090A0D] flex items-center justify-center px-4 pc-grid-bg">
+          <div className="max-w-md w-full pc-panel rounded-2xl p-6 text-center space-y-4">
+            <h1 className="font-display text-lg font-semibold text-[#F2EFE9]">Something went wrong</h1>
+            <p className="text-sm text-[#9499A6]">{this.state.message}</p>
             <button
               onClick={() => window.location.assign('/dashboard')}
-              className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium"
+              className="px-4 py-2 rounded-xl bg-[#E8A23B] hover:bg-[#f0b152] text-[#090A0D] text-xs font-semibold transition-colors"
             >
-              Return to Dashboard
+              Return to Workspace
             </button>
           </div>
         </div>

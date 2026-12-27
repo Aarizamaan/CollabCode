@@ -1,3 +1,4 @@
+import { Play, Terminal } from 'lucide-react';
 import { LANGUAGE_CONFIG, type ExecutionResult, type SupportedLanguage } from '../types';
 
 interface OutputPanelProps {
@@ -22,60 +23,69 @@ export function OutputPanel({
   const runnable = LANGUAGE_CONFIG[language].runnable;
 
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-3 space-y-3">
+    <div className="pc-panel rounded-xl p-3.5 space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-gray-200">Run Code</h3>
+        <h3 className="font-mono-code text-xs uppercase tracking-wider text-[#9499A6] inline-flex items-center gap-1.5">
+          <Terminal className="w-3.5 h-3.5 text-[#34D399]" /> Run Output
+        </h3>
         <button
           onClick={onRun}
           disabled={!runnable || running}
-          className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 disabled:bg-gray-800 disabled:text-gray-500 text-white text-xs font-medium transition-colors"
+          className="px-3 py-1.5 rounded-lg bg-[#34D399] hover:bg-[#4ade80] disabled:bg-[#171A21] disabled:text-[#5C6270] text-[#07150E] text-xs font-semibold transition-colors inline-flex items-center gap-1"
         >
+          <Play className="w-3 h-3 fill-current" />
           {running ? 'Running...' : 'Run'}
         </button>
       </div>
 
       {!runnable && (
-        <p className="text-xs text-amber-400">
+        <p className="text-xs text-[#F5C97B] bg-[#1B150A] border border-[#E8A23B]/25 rounded-lg p-2.5">
           {LANGUAGE_CONFIG[language].label} is editor-only. Switch to a runnable language to execute.
         </p>
       )}
 
       <div>
-        <label className="text-xs text-gray-500 block mb-1">Program Input (stdin)</label>
+        <label className="text-[11px] font-mono-code text-[#7D8494] block mb-1">
+          Program Input (stdin)
+        </label>
         <textarea
           value={stdin}
           onChange={(e) => onStdinChange(e.target.value)}
           rows={2}
           placeholder="Optional stdin..."
-          className="w-full bg-gray-950 border border-gray-800 rounded p-2 text-xs text-gray-200 font-mono focus:border-indigo-500 focus:outline-none"
+          className="w-full bg-[#07080B] border border-white/[0.08] rounded-lg p-2.5 text-xs text-[#F2EFE9] font-mono-code focus:border-[#E8A23B] focus:outline-none placeholder-[#5C6270]"
         />
       </div>
 
       {error && (
-        <div className="bg-red-950/50 border border-red-900/50 text-red-400 text-xs p-2 rounded">
+        <div className="bg-[#F25F5C]/10 border border-[#F25F5C]/30 text-[#FECACA] text-xs p-2.5 rounded-lg">
           {error}
         </div>
       )}
 
       {result && (
-        <div className="space-y-2">
+        <div className="space-y-2.5 pt-1">
           <div className="flex items-center justify-between text-xs">
             <span
-              className={`px-2 py-0.5 rounded font-medium ${
+              className={`px-2 py-0.5 rounded-md font-mono-code text-[11px] font-medium border ${
                 result.exitCode === 0
-                  ? 'bg-emerald-950 text-emerald-300 border border-emerald-800/50'
-                  : 'bg-red-950 text-red-300 border border-red-800/50'
+                  ? 'bg-[#34D399]/10 text-[#34D399] border-[#34D399]/25'
+                  : 'bg-[#F25F5C]/10 text-[#FECACA] border-[#F25F5C]/30'
               }`}
             >
               {result.status} (exit {result.exitCode})
             </span>
-            <span className="text-gray-500">{result.executionTimeMs} ms</span>
+            <span className="font-mono-code text-[11px] text-[#7D8494]">
+              {result.executionTimeMs} ms
+            </span>
           </div>
 
           {result.compilerOutput && (
             <div>
-              <p className="text-[11px] text-amber-400 mb-1">Compiler</p>
-              <pre className="bg-gray-950 border border-gray-800 rounded p-2 text-xs text-amber-200 font-mono whitespace-pre-wrap max-h-32 overflow-y-auto">
+              <p className="font-mono-code text-[10px] uppercase tracking-wider text-[#E8A23B] mb-1">
+                Compiler
+              </p>
+              <pre className="bg-[#07080B] border border-white/[0.08] rounded-lg p-2.5 text-xs text-[#F5C97B] font-mono-code whitespace-pre-wrap max-h-36 overflow-y-auto">
                 {result.compilerOutput}
               </pre>
             </div>
@@ -83,8 +93,10 @@ export function OutputPanel({
 
           {result.stdout && (
             <div>
-              <p className="text-[11px] text-gray-400 mb-1">Stdout</p>
-              <pre className="bg-gray-950 border border-gray-800 rounded p-2 text-xs text-gray-100 font-mono whitespace-pre-wrap max-h-40 overflow-y-auto">
+              <p className="font-mono-code text-[10px] uppercase tracking-wider text-[#9499A6] mb-1">
+                Stdout
+              </p>
+              <pre className="bg-[#07080B] border border-white/[0.08] rounded-lg p-2.5 text-xs text-[#F2EFE9] font-mono-code whitespace-pre-wrap max-h-44 overflow-y-auto">
                 {result.stdout}
               </pre>
             </div>
@@ -92,8 +104,10 @@ export function OutputPanel({
 
           {result.stderr && (
             <div>
-              <p className="text-[11px] text-red-400 mb-1">Stderr</p>
-              <pre className="bg-gray-950 border border-gray-800 rounded p-2 text-xs text-red-300 font-mono whitespace-pre-wrap max-h-32 overflow-y-auto">
+              <p className="font-mono-code text-[10px] uppercase tracking-wider text-[#F25F5C] mb-1">
+                Stderr
+              </p>
+              <pre className="bg-[#07080B] border border-[#F25F5C]/25 rounded-lg p-2.5 text-xs text-[#FECACA] font-mono-code whitespace-pre-wrap max-h-36 overflow-y-auto">
                 {result.stderr}
               </pre>
             </div>
@@ -103,4 +117,3 @@ export function OutputPanel({
     </div>
   );
 }
-

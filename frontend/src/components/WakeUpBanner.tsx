@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import { executionService } from '../services/executionService';
 
 export function WakeUpBanner() {
@@ -30,9 +31,9 @@ export function WakeUpBanner() {
   if (!waking) return null;
 
   return (
-    <div className="bg-amber-950/90 border-b border-amber-800/60 px-4 py-1.5 text-xs text-amber-200 text-center">
-      Backend server is waking up (cold start may take up to 60 seconds)...
+    <div className="bg-[#1B150A] border-b border-[#E8A23B]/30 px-4 py-1.5 text-xs font-mono-code text-[#F5C97B] flex items-center justify-center gap-2">
+      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E8A23B]" />
+      <span>Backend server is waking up from idle (cold start can take up to 2 minutes)...</span>
     </div>
   );
 }
-

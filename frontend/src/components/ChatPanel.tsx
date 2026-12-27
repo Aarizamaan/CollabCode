@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import * as Y from 'yjs';
+import { MessageSquare, Send } from 'lucide-react';
 import type { ChatMessage } from '../types';
 
 interface ChatPanelProps {
@@ -42,42 +43,44 @@ export function ChatPanel({ yDoc, yChat, username }: ChatPanelProps) {
   };
 
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-3 flex flex-col h-72">
-      <h3 className="text-sm font-medium text-gray-200 mb-2">Room Chat</h3>
+    <div className="pc-panel rounded-xl p-3.5 flex flex-col h-80">
+      <h3 className="font-mono-code text-xs uppercase tracking-wider text-[#9499A6] mb-2.5 inline-flex items-center gap-1.5">
+        <MessageSquare className="w-3.5 h-3.5 text-[#E8A23B]" /> Room Chat
+      </h3>
       <div className="flex-1 overflow-y-auto space-y-2 pr-1">
         {messages.length === 0 ? (
-          <p className="text-xs text-gray-500">No messages yet.</p>
+          <p className="text-xs text-[#5C6270]">No messages yet.</p>
         ) : (
           messages.map((m) => (
-            <div key={m.id} className="text-xs bg-gray-950 border border-gray-800/80 rounded p-2">
+            <div key={m.id} className="text-xs bg-[#07080B] border border-white/[0.06] rounded-lg p-2.5">
               <div className="flex items-center justify-between mb-0.5">
-                <span className="font-medium text-indigo-300">{m.username}</span>
-                <span className="text-[10px] text-gray-600">
+                <span className="font-medium text-[#E8A23B]">{m.username}</span>
+                <span className="font-mono-code text-[10px] text-[#5C6270]">
                   {new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
-              <p className="text-gray-200 whitespace-pre-wrap break-words">{m.text}</p>
+              <p className="text-[#EFECE6] whitespace-pre-wrap break-words">{m.text}</p>
             </div>
           ))
         )}
       </div>
-      <form onSubmit={handleSend} className="flex gap-1.5 mt-2">
+      <form onSubmit={handleSend} className="flex gap-1.5 mt-2.5">
         <input
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Message room..."
           maxLength={500}
-          className="flex-1 bg-gray-950 border border-gray-800 rounded px-2.5 py-1.5 text-xs text-gray-200 focus:border-indigo-500 focus:outline-none"
+          className="flex-1 bg-[#07080B] border border-white/[0.08] rounded-lg px-2.5 py-2 text-xs text-[#F2EFE9] focus:border-[#E8A23B] focus:outline-none placeholder-[#5C6270]"
         />
         <button
           type="submit"
-          className="px-3 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium"
+          aria-label="Send message"
+          className="px-3 py-2 rounded-lg bg-[#E8A23B] hover:bg-[#f0b152] text-[#090A0D] text-xs font-semibold inline-flex items-center gap-1 transition-colors"
         >
-          Send
+          <Send className="w-3.5 h-3.5" />
         </button>
       </form>
     </div>
   );
 }
-
