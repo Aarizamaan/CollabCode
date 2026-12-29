@@ -647,60 +647,61 @@ export function LandingPage() {
         </WavyBackground>
       </LayeredDeck>
 
-      {/* LAYER 4: Languages + BackgroundBeams CTA + Watermark Footer */}
+      {/* LAYER 4: Unified Languages + BackgroundBeams CTA + Watermark Footer */}
       <LayeredDeck id="languages" zClass="z-40" bgClass="bg-[var(--pc-bg-elevated)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-4">
-              <span className="font-mono-code text-xs uppercase tracking-[0.18em] text-[var(--pc-amber)]">
-                Languages
-              </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] mt-2 text-[var(--pc-text)]">
-                20 languages ready. 14 runnable live.
-              </h2>
-            </div>
+        <div className="relative overflow-hidden">
+          <BackgroundBeams />
 
-            <div className="lg:col-span-8 space-y-5">
-              <div>
-                <div className="font-mono-code text-[11px] uppercase tracking-wider text-[var(--pc-text-muted)] mb-2.5">
-                  Run &amp; AI-Verify ({runnableLanguages.length})
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {runnableLanguages.map(([key, cfg]) => (
-                    <span
-                      key={key}
-                      className="px-3 py-1.5 rounded-lg bg-[var(--pc-surface-1)] border border-[var(--pc-border)] text-xs font-mono-code text-[var(--pc-text)] inline-flex items-center gap-2"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--pc-sage)]" />
-                      {cfg.label}
-                      <span className="text-[var(--pc-text-muted)]">.{cfg.extension}</span>
-                    </span>
-                  ))}
-                </div>
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-14">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-4">
+                <span className="font-mono-code text-xs uppercase tracking-[0.18em] text-[var(--pc-amber)]">
+                  Languages
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] mt-2 text-[var(--pc-text)]">
+                  20 languages ready. 14 runnable live.
+                </h2>
               </div>
 
-              <div>
-                <div className="font-mono-code text-[11px] uppercase tracking-wider text-[var(--pc-text-muted)] mb-2.5">
-                  Collaborative Editing &amp; Highlighting ({editorLanguages.length})
+              <div className="lg:col-span-8 space-y-5">
+                <div>
+                  <div className="font-mono-code text-[11px] uppercase tracking-wider text-[var(--pc-text-muted)] mb-2.5">
+                    Run &amp; AI-Verify ({runnableLanguages.length})
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {runnableLanguages.map(([key, cfg]) => (
+                      <span
+                        key={key}
+                        className="px-3 py-1.5 rounded-lg bg-[var(--pc-surface-1)] border border-[var(--pc-border)] text-xs font-mono-code text-[var(--pc-text)] inline-flex items-center gap-2"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--pc-sage)]" />
+                        {cfg.label}
+                        <span className="text-[var(--pc-text-muted)]">.{cfg.extension}</span>
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {editorLanguages.map(([key, cfg]) => (
-                    <span
-                      key={key}
-                      className="px-3 py-1.5 rounded-lg bg-[var(--pc-bg)] border border-[var(--pc-border)] text-xs font-mono-code text-[var(--pc-text-secondary)]"
-                    >
-                      {cfg.label} <span className="text-[var(--pc-text-muted)]">.{cfg.extension}</span>
-                    </span>
-                  ))}
+
+                <div>
+                  <div className="font-mono-code text-[11px] uppercase tracking-wider text-[var(--pc-text-muted)] mb-2.5">
+                    Collaborative Editing &amp; Highlighting ({editorLanguages.length})
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {editorLanguages.map(([key, cfg]) => (
+                      <span
+                        key={key}
+                        className="px-3 py-1.5 rounded-lg bg-[var(--pc-bg)] border border-[var(--pc-border)] text-xs font-mono-code text-[var(--pc-text-secondary)]"
+                      >
+                        {cfg.label} <span className="text-[var(--pc-text-muted)]">.{cfg.extension}</span>
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="relative overflow-hidden border-t border-[var(--pc-border)] py-24 sm:py-28">
-          <BackgroundBeams />
-          <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-6">
+          <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-12 pb-24 sm:pb-28 text-center space-y-6">
             <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[var(--pc-text)]">
               Ready to debug in the{' '}
               <span className="font-editorial italic font-normal text-[var(--pc-amber)]">same</span> room?
