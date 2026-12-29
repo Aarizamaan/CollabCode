@@ -9,9 +9,6 @@ export function SiteFooter({ isAuthenticated }: { isAuthenticated: boolean }) {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12">
           <div className="md:col-span-5 space-y-4">
             <PlaitLogo size="md" />
-            <p className="text-sm text-[var(--pc-text-secondary)] max-w-sm leading-relaxed">
-              The collaborative coding studio where teammates write together live, run code across 14 languages, and verify every AI fix before it lands.
-            </p>
           </div>
 
           <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 text-xs">
@@ -94,9 +91,8 @@ export function SiteFooter({ isAuthenticated }: { isAuthenticated: boolean }) {
           </div>
         </div>
 
-        <div className="border-t border-[var(--pc-border)] pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--pc-text-muted)]">
-          <span>PlaitCode — Multiplayer Code &amp; Verified AI Debugging</span>
-          <span>Built for focused engineering teams</span>
+        <div className="border-t border-[var(--pc-border)] pt-6 flex items-center justify-between text-xs text-[var(--pc-text-muted)]">
+          <span>PlaitCode</span>
         </div>
 
         <p

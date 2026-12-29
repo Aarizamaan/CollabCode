@@ -45,7 +45,7 @@ export const MacbookScroll = ({
   const { theme } = useTheme();
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ['start start', 'end start'],
+    offset: ['start 96px', 'end end'],
   });
 
   const [isMobile, setIsMobile] = useState(
@@ -58,11 +58,11 @@ export const MacbookScroll = ({
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const scaleX = useTransform(scrollYProgress, [0, 0.3], [1.2, isMobile ? 1 : 1.5]);
-  const scaleY = useTransform(scrollYProgress, [0, 0.3], [0.6, isMobile ? 1 : 1.5]);
-  const translate = useTransform(scrollYProgress, [0, 1], [0, isMobile ? 680 : 1250]);
-  const rotate = useTransform(scrollYProgress, [0.1, 0.12, 0.3], [-28, -28, 0]);
-  const textTransform = useTransform(scrollYProgress, [0, 0.3], [0, 80]);
+  const scaleX = useTransform(scrollYProgress, [0, 0.45], [1.08, isMobile ? 1.02 : 1.32]);
+  const scaleY = useTransform(scrollYProgress, [0, 0.45], [0.62, isMobile ? 1.02 : 1.32]);
+  const translate = useTransform(scrollYProgress, [0, 0.65, 1], [0, isMobile ? 110 : 175, isMobile ? 120 : 195]);
+  const rotate = useTransform(scrollYProgress, [0, 0.14, 0.45], [-28, -28, 0]);
+  const textTransform = useTransform(scrollYProgress, [0, 0.3], [0, 40]);
   const textOpacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
 
   const isLight = theme === 'light';
@@ -70,63 +70,65 @@ export const MacbookScroll = ({
   return (
     <div
       ref={ref}
-      className="flex min-h-[165vh] sm:min-h-[195vh] shrink-0 scale-[0.48] transform flex-col items-center justify-start pt-8 pb-20 [perspective:800px] sm:scale-75 md:scale-100 md:pt-16 md:pb-48"
+      className="relative w-full min-h-[155vh] sm:min-h-[170vh]"
     >
-      {title && (
-        <motion.h2
-          style={{
-            translateY: textTransform,
-            opacity: textOpacity,
-          }}
-          className="mb-14 text-center font-mono-code text-xs uppercase tracking-[0.2em] text-[var(--pc-text-muted)]"
+      <div className="sticky top-20 sm:top-24 flex scale-[0.58] origin-top transform flex-col items-center justify-start pt-4 pb-16 [perspective:800px] sm:scale-[0.82] md:scale-100 md:pt-6">
+        {title && (
+          <motion.h2
+            style={{
+              translateY: textTransform,
+              opacity: textOpacity,
+            }}
+            className="mb-10 text-center font-mono-code text-xs uppercase tracking-[0.2em] text-[var(--pc-text-muted)]"
+          >
+            {title}
+          </motion.h2>
+        )}
+
+        {/* Official Aceternity MacBook Lid */}
+        <Lid
+          src={src}
+          screen={screen}
+          scaleX={scaleX}
+          scaleY={scaleY}
+          rotate={rotate}
+          translate={translate}
+        />
+
+        {/* Official Aceternity MacBook Base Chassis */}
+        <div
+          className={cn(
+            'relative -z-10 h-[22rem] w-[32rem] overflow-hidden rounded-2xl shadow-2xl',
+            isLight ? 'bg-zinc-200 border border-zinc-300' : 'bg-[#272729]'
+          )}
         >
-          {title}
-        </motion.h2>
-      )}
-
-      {/* Official Aceternity MacBook Lid */}
-      <Lid
-        src={src}
-        screen={screen}
-        scaleX={scaleX}
-        scaleY={scaleY}
-        rotate={rotate}
-        translate={translate}
-      />
-
-      {/* Official Aceternity MacBook Base Chassis */}
-      <div
-        className={cn(
-          'relative -z-10 h-[22rem] w-[32rem] overflow-hidden rounded-2xl shadow-2xl',
-          isLight ? 'bg-zinc-200 border border-zinc-300' : 'bg-[#272729]'
-        )}
-      >
-        {/* above keyboard bar */}
-        <div className="relative h-10 w-full">
-          <div className="absolute inset-x-0 mx-auto h-4 w-[80%] bg-[#050505]" />
+          {/* above keyboard bar */}
+          <div className="relative h-10 w-full">
+            <div className="absolute inset-x-0 mx-auto h-4 w-[80%] bg-[#050505]" />
+          </div>
+          <div className="relative flex">
+            <div className="mx-auto h-full w-[10%] overflow-hidden">
+              <SpeakerGrid />
+            </div>
+            <div className="mx-auto h-full w-[80%]">
+              <Keypad />
+            </div>
+            <div className="mx-auto h-full w-[10%] overflow-hidden">
+              <SpeakerGrid />
+            </div>
+          </div>
+          <Trackpad />
+          <div className="absolute inset-x-0 bottom-0 mx-auto h-2 w-20 rounded-tl-3xl rounded-tr-3xl bg-gradient-to-t from-[#272729] to-[#050505]" />
+          {showGradient && (
+            <div
+              className={cn(
+                'absolute inset-x-0 bottom-0 z-50 h-40 w-full bg-gradient-to-t to-transparent',
+                isLight ? 'from-[#F4F0E7] via-[#F4F0E7]' : 'from-[#07080B] via-[#07080B]'
+              )}
+            />
+          )}
+          {badge && <div className="absolute bottom-4 left-4">{badge}</div>}
         </div>
-        <div className="relative flex">
-          <div className="mx-auto h-full w-[10%] overflow-hidden">
-            <SpeakerGrid />
-          </div>
-          <div className="mx-auto h-full w-[80%]">
-            <Keypad />
-          </div>
-          <div className="mx-auto h-full w-[10%] overflow-hidden">
-            <SpeakerGrid />
-          </div>
-        </div>
-        <Trackpad />
-        <div className="absolute inset-x-0 bottom-0 mx-auto h-2 w-20 rounded-tl-3xl rounded-tr-3xl bg-gradient-to-t from-[#272729] to-[#050505]" />
-        {showGradient && (
-          <div
-            className={cn(
-              'absolute inset-x-0 bottom-0 z-50 h-40 w-full bg-gradient-to-t to-transparent',
-              isLight ? 'from-[#F4F0E7] via-[#F4F0E7]' : 'from-[#07080B] via-[#07080B]'
-            )}
-          />
-        )}
-        {badge && <div className="absolute bottom-4 left-4">{badge}</div>}
       </div>
     </div>
   );

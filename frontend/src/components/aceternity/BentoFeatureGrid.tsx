@@ -49,7 +49,7 @@ function RevealShaderCard({
     <div
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="group/canvas-card relative pc-panel rounded-2xl overflow-hidden h-full p-6 flex flex-col justify-between min-h-[330px] hover:border-[var(--pc-border-strong)] transition-colors"
+      className="group/canvas-card relative pc-panel rounded-2xl overflow-hidden h-full p-6 flex flex-col justify-between min-h-[260px] hover:border-[var(--pc-border-strong)] transition-colors"
     >
       <GlowingEffect
         spread={40}
@@ -177,9 +177,6 @@ export function BentoFeatureGrid() {
               <h3 className="font-display text-lg font-semibold text-[var(--pc-text)]">
                 Conflict-free editing with named cursors
               </h3>
-              <p className="text-xs text-[var(--pc-text-secondary)] mt-1.5 leading-relaxed">
-                Type side-by-side in the same file without overwriting a single character. Every line tracks authorship bars and smooth teammate cursors.
-              </p>
             </CardItem>
           </RevealShaderCard>
         </CardBody>
@@ -251,9 +248,6 @@ export function BentoFeatureGrid() {
               <h3 className="font-display text-lg font-semibold text-[var(--pc-text)]">
                 AI that proves its fix passes first
               </h3>
-              <p className="text-xs text-[var(--pc-text-secondary)] mt-1.5 leading-relaxed">
-                No blind copy-pasting from chatbots. The agent reads your real failure, tests its patch against the compiler, and never edits shared code until you click Approve.
-              </p>
             </CardItem>
           </RevealShaderCard>
         </CardBody>
@@ -262,7 +256,7 @@ export function BentoFeatureGrid() {
       {/* Feature 3: Instant Execution (Official 3D Card + GlowingEffect) */}
       <CardContainer containerClassName="py-0 md:col-span-2 items-stretch" className="w-full h-full">
         <CardBody className="w-full h-full">
-          <div className="relative pc-panel rounded-2xl p-6 flex flex-col justify-between min-h-[250px] h-full hover:border-[var(--pc-border-strong)] transition-colors">
+          <div className="relative pc-panel rounded-2xl p-6 flex flex-col justify-between min-h-[200px] h-full hover:border-[var(--pc-border-strong)] transition-colors">
             <GlowingEffect
               spread={36}
               glow={true}
@@ -298,9 +292,6 @@ export function BentoFeatureGrid() {
               <h3 className="font-display text-base font-semibold text-[var(--pc-text)]">
                 Compile &amp; test with custom input
               </h3>
-              <p className="text-xs text-[var(--pc-text-secondary)] mt-1.5 leading-relaxed">
-                Supply program input and inspect cleanly separated compiler warnings, stdout, stderr, and execution speed.
-              </p>
             </CardItem>
           </div>
         </CardBody>
@@ -309,7 +300,7 @@ export function BentoFeatureGrid() {
       {/* Feature 4: Interactive Host Guardrails */}
       <CardContainer containerClassName="py-0 md:col-span-2 items-stretch" className="w-full h-full">
         <CardBody className="w-full h-full">
-          <div className="relative pc-panel rounded-2xl p-6 flex flex-col justify-between min-h-[250px] h-full hover:border-[var(--pc-border-strong)] transition-colors">
+          <div className="relative pc-panel rounded-2xl p-6 flex flex-col justify-between min-h-[200px] h-full hover:border-[var(--pc-border-strong)] transition-colors">
             <GlowingEffect
               spread={36}
               glow={true}
@@ -370,9 +361,6 @@ export function BentoFeatureGrid() {
               <h3 className="font-display text-base font-semibold text-[var(--pc-text)]">
                 Built for interviews &amp; walkthroughs
               </h3>
-              <p className="text-xs text-[var(--pc-text-secondary)] mt-1.5 leading-relaxed">
-                Freeze editing so viewers can follow cleanly, or lock the room once everyone has arrived.
-              </p>
             </CardItem>
           </div>
         </CardBody>
@@ -381,7 +369,7 @@ export function BentoFeatureGrid() {
       {/* Feature 5: Version Snapshots & Room Chat */}
       <CardContainer containerClassName="py-0 md:col-span-2 items-stretch" className="w-full h-full">
         <CardBody className="w-full h-full">
-          <div className="relative pc-panel rounded-2xl p-6 flex flex-col justify-between min-h-[250px] h-full hover:border-[var(--pc-border-strong)] transition-colors">
+          <div className="relative pc-panel rounded-2xl p-6 flex flex-col justify-between min-h-[200px] h-full hover:border-[var(--pc-border-strong)] transition-colors">
             <GlowingEffect
               spread={36}
               glow={true}
@@ -421,9 +409,6 @@ export function BentoFeatureGrid() {
               <h3 className="font-display text-base font-semibold text-[var(--pc-text)]">
                 Checkpoints &amp; live room chat
               </h3>
-              <p className="text-xs text-[var(--pc-text-secondary)] mt-1.5 leading-relaxed">
-                Roll back everyone’s editor to an earlier milestone in one click, with persistent room chat right beside your code.
-              </p>
             </CardItem>
           </div>
         </CardBody>

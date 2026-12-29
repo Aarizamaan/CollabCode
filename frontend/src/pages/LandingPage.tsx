@@ -178,32 +178,24 @@ const STORY_CHAPTERS = [
     step: '01',
     eyebrow: 'End the copy-paste tax',
     title: 'Stop copying broken snippets into blind chatbots.',
-    body: 'Normally when pair programming hits a wall, someone pastes half a file into a separate chat window and hopes the reply compiles. PlaitCode brings execution and debugging straight inside your shared room.',
-    callout: 'Your AI sees the exact compiler failure—not a vague summary.',
     Visual: CopyPasteVsRoomVisual,
   },
   {
     step: '02',
     eyebrow: 'Multiplayer without friction',
     title: 'Code side-by-side with live named cursors and line authorship.',
-    body: 'Invite teammates with one 8-character code or link. Every keystroke merges smoothly without stepping on anyone, while gutter markers show who wrote each block.',
-    callout: 'Built-in room chat keeps every conversation beside your code.',
     Visual: MultiplayerCursorsVisual,
   },
   {
     step: '03',
     eyebrow: 'Closed-loop verification',
     title: 'An AI debugger that runs its own patch before you see it.',
-    body: 'When you trigger Debug, the agent runs your code, reads real errors, proposes a candidate fix, and tests it again—iterating up to 3 times until it executes cleanly.',
-    callout: 'Every proposal is clearly marked Verified or Best Attempt.',
     Visual: ClosedLoopVerifyVisual,
   },
   {
     step: '04',
     eyebrow: 'Human consent first',
     title: 'Review the diff, preserve concurrent edits, and roll back anytime.',
-    body: 'Nothing touches shared code silently. Compare Original vs Fix side-by-side, click Approve to apply only the changed region, or restore any saved checkpoint for the whole room.',
-    callout: 'Host-only locks make technical interviews and demos effortless.',
     Visual: DiffAndSnapshotVisual,
   },
 ];
@@ -317,7 +309,7 @@ export function LandingPage() {
       </header>
 
       {/* LAYER 1: Hero Deck (Spotlight + Dot Matrix Shader + MacbookScroll Showcase + Liquid Glass) */}
-      <section className="relative z-10 overflow-x-clip pt-12 pb-20 sm:pt-16 sm:pb-24 bg-[var(--pc-bg)]">
+      <section className="relative z-10 overflow-x-clip pt-10 pb-10 sm:pt-14 sm:pb-12 bg-[var(--pc-bg)]">
         <Spotlight className="-top-40 left-0 md:left-48 md:-top-24" fill="var(--pc-amber)" />
 
         <DotMatrixShader
@@ -361,19 +353,10 @@ export function LandingPage() {
               every fix before it lands.
             </motion.h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.14 }}
-              className="text-base sm:text-lg text-[var(--pc-text-secondary)] mt-6 max-w-2xl mx-auto leading-relaxed"
-            >
-              Share one room with live cursors, execute across 14 languages right in your browser, and let an AI partner test its fix against the real compiler before asking you to approve.
-            </motion.p>
-
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.22 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
               className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4"
             >
               <div className="flex items-center gap-3">
@@ -392,17 +375,16 @@ export function LandingPage() {
                 </a>
               </div>
 
-              <div className="flex items-center gap-4 sm:pl-4 sm:border-l sm:border-[var(--pc-border)]">
+              <div className="flex items-center sm:pl-4 sm:border-l sm:border-[var(--pc-border)]">
                 <AnimatedTooltip items={COLLABORATOR_PEERS} />
-                <span className="text-xs text-[var(--pc-text-muted)]">Hover avatars</span>
               </div>
             </motion.div>
 
-            {/* Official Aceternity Liquid Glass Interactive Lens */}
-            <div className="mt-8 relative flex justify-center">
+            {/* Official Aceternity Liquid Glass Lens */}
+            <div className="mt-7 relative flex justify-center">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-10 rounded-full bg-gradient-to-r from-[var(--pc-amber)]/35 via-[var(--pc-cobalt)]/30 to-[var(--pc-sage)]/35 blur-md"
+                className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-9 rounded-full bg-gradient-to-r from-[var(--pc-amber)]/35 via-[var(--pc-cobalt)]/30 to-[var(--pc-sage)]/35 blur-md"
               />
               <LiquidGlass
                 className="px-5 py-2 border border-white/25 dark:border-white/20"
@@ -413,16 +395,15 @@ export function LandingPage() {
               >
                 <div className="flex items-center gap-2.5 text-[11px] font-mono-code text-[var(--pc-text)]">
                   <span className="w-2 h-2 rounded-full bg-[var(--pc-sage)] animate-pulse" />
-                  <span>Scroll to unfold studio &amp; glide between layers</span>
+                  <span>Live Interactive Studio</span>
                 </div>
               </LiquidGlass>
             </div>
           </div>
 
           {/* Official Aceternity MacBook Scroll Display wrapping Interactive Live Studio */}
-          <div className="mt-6">
+          <div className="mt-4">
             <MacbookScroll
-              title="Scroll to reveal PlaitCode Studio"
               showGradient={false}
               screen={
                 <div className="h-full w-full flex flex-col justify-between bg-[#07080B]">
@@ -564,11 +545,7 @@ export function LandingPage() {
                             Reject
                           </button>
                         </div>
-                      ) : (
-                        <div className="text-[9px] font-mono-code text-[#5C6270]">
-                          Human approval required before editing shared code.
-                        </div>
-                      )}
+                      ) : null}
                     </div>
                   </div>
                 </div>
@@ -585,7 +562,7 @@ export function LandingPage() {
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="mb-12">
             <div className="max-w-2xl">
               <span className="font-mono-code text-xs uppercase tracking-[0.18em] text-[var(--pc-amber)]">
                 Workspace Capabilities
@@ -594,19 +571,6 @@ export function LandingPage() {
                 Everything one room needs to write, run, and ship cleanly.
               </h2>
             </div>
-
-            <LiquidGlass
-              radius={18}
-              bevelDepth={12}
-              scale={32}
-              aberration={3}
-              tint={theme === 'light' ? 0.42 : 0.1}
-              className="px-4 py-3 border border-[var(--pc-border-strong)] self-start md:self-auto"
-            >
-              <p className="text-xs text-[var(--pc-text)] max-w-xs leading-relaxed">
-                Hover over cards below to tilt in 3D, trigger interactive shader previews, and test live room guardrails.
-              </p>
-            </LiquidGlass>
           </div>
 
           <BentoFeatureGrid />
@@ -669,12 +633,6 @@ export function LandingPage() {
                         <h3 className="font-display text-xl sm:text-2xl font-semibold text-[var(--pc-text)]">
                           {chap.title}
                         </h3>
-                        <p className="text-sm text-[var(--pc-text-secondary)] leading-relaxed">
-                          {chap.body}
-                        </p>
-                        <div className="pt-2 font-mono-code text-xs text-[var(--pc-sage)]">
-                          → {chap.callout}
-                        </div>
                       </div>
 
                       <div className="relative z-10 lg:col-span-6">
@@ -700,9 +658,6 @@ export function LandingPage() {
               <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] mt-2 text-[var(--pc-text)]">
                 20 languages ready. 14 runnable live.
               </h2>
-              <p className="text-sm text-[var(--pc-text-secondary)] mt-3 leading-relaxed">
-                Switch languages anytime inside your room—highlighting, custom input, and AI verification update together for every member.
-              </p>
             </div>
 
             <div className="lg:col-span-8 space-y-5">
@@ -750,9 +705,6 @@ export function LandingPage() {
               Ready to debug in the{' '}
               <span className="font-editorial italic font-normal text-[var(--pc-amber)]">same</span> room?
             </h2>
-            <p className="text-sm sm:text-base text-[var(--pc-text-secondary)] max-w-xl mx-auto leading-relaxed">
-              Create a room in seconds, share the link with your team, and ship fixes you have actually seen pass.
-            </p>
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to={user ? '/dashboard' : '/register'}
