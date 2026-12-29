@@ -1,90 +1,105 @@
-import { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useTransform, useScroll, useSpring } from 'framer-motion';
+import { cn } from '../../lib/utils';
 
-export function TracingBeam({
+export const TracingBeam = ({
   children,
-  className = '',
+  className,
 }: {
   children: React.ReactNode;
   className?: string;
-}) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const contentRef = useRef<HTMLDivElement | null>(null);
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start start', 'end start'],
+  });
+
+  const contentRef = useRef<HTMLDivElement>(null);
   const [svgHeight, setSvgHeight] = useState(600);
 
   useEffect(() => {
-    if (!contentRef.current) return;
-    const updateHeight = () => {
-      if (contentRef.current) {
-        setSvgHeight(contentRef.current.offsetHeight);
-      }
-    };
-    updateHeight();
-    const observer = new ResizeObserver(updateHeight);
-    observer.observe(contentRef.current);
-    return () => observer.disconnect();
+    const el = contentRef.current;
+    if (!el) return;
+    const sync = () => setSvgHeight(el.offsetHeight || 600);
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start 75%', 'end 65%'],
-  });
-
-  const y1 = useSpring(useTransform(scrollYProgress, [0, 0.85], [40, Math.max(80, svgHeight - 80)]), {
-    stiffness: 320,
-    damping: 42,
-  });
-  const y2 = useSpring(useTransform(scrollYProgress, [0, 1], [10, Math.max(40, svgHeight - 180)]), {
-    stiffness: 320,
-    damping: 42,
-  });
+  const y1 = useSpring(
+    useTransform(scrollYProgress, [0, 0.8], [50, svgHeight]),
+    {
+      stiffness: 500,
+      damping: 90,
+    },
+  );
+  const y2 = useSpring(
+    useTransform(scrollYProgress, [0, 1], [50, Math.max(50, svgHeight - 200)]),
+    {
+      stiffness: 500,
+      damping: 90,
+    },
+  );
 
   return (
-    <div ref={containerRef} className={`relative mx-auto w-full ${className}`}>
-      <div className="hidden md:block absolute left-2 top-3 bottom-3 w-8 pointer-events-none">
-        <div className="ml-[13px] h-3.5 w-3.5 rounded-full border border-[#E8A23B]/60 bg-[#090A0D] flex items-center justify-center">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#E8A23B]" />
-        </div>
+    <motion.div
+      ref={ref}
+      className={cn('relative mx-auto h-full w-full max-w-5xl', className)}
+    >
+      <div className="pointer-events-none hidden sm:block absolute top-3 -left-2 md:-left-12">
+        <motion.div
+          transition={{ duration: 0.2, delay: 0.5 }}
+          className="ml-[27px] flex h-4 w-4 items-center justify-center rounded-full border border-neutral-300 dark:border-neutral-600 shadow-sm"
+        >
+          <motion.div
+            transition={{ duration: 0.2, delay: 0.5 }}
+            className="h-2 w-2 rounded-full border border-emerald-500 bg-emerald-500"
+          />
+        </motion.div>
         <svg
           viewBox={`0 0 20 ${svgHeight}`}
           width="20"
           height={svgHeight}
-          className="ml-2 block"
+          className="ml-4 block"
           aria-hidden="true"
         >
-          <path
-            d={`M 10 0 V ${svgHeight}`}
+          <motion.path
+            d={`M 1 0V -36 l 18 24 V ${svgHeight * 0.8} l -18 24V ${svgHeight}`}
             fill="none"
-            stroke="rgba(255,255,255,0.08)"
-            strokeWidth="1.5"
+            stroke="#9091A0"
+            strokeOpacity="0.22"
+            transition={{ duration: 10 }}
           />
           <motion.path
-            d={`M 10 0 V ${svgHeight}`}
+            d={`M 1 0V -36 l 18 24 V ${svgHeight * 0.8} l -18 24V ${svgHeight}`}
             fill="none"
-            stroke="url(#pc-tracing-gradient)"
-            strokeWidth="2.2"
+            stroke="url(#aceternity-tracing-gradient)"
+            strokeWidth="1.5"
+            className="motion-reduce:hidden"
+            transition={{ duration: 10 }}
           />
           <defs>
             <motion.linearGradient
-              id="pc-tracing-gradient"
+              id="aceternity-tracing-gradient"
               gradientUnits="userSpaceOnUse"
               x1="0"
               x2="0"
               y1={y1}
               y2={y2}
             >
-              <stop stopColor="#E8A23B" stopOpacity="0" />
-              <stop offset="0.35" stopColor="#E8A23B" />
-              <stop offset="0.7" stopColor="#34D399" />
-              <stop offset="1" stopColor="#34D399" stopOpacity="0" />
+              <stop stopColor="#18CCFC" stopOpacity="0" />
+              <stop stopColor="#18CCFC" />
+              <stop offset="0.325" stopColor="#6344F5" />
+              <stop offset="1" stopColor="#AE48FF" stopOpacity="0" />
             </motion.linearGradient>
           </defs>
         </svg>
       </div>
-
-      <div ref={contentRef} className="md:pl-14">
+      <div ref={contentRef} className="sm:pl-8 md:pl-4">
         {children}
       </div>
-    </div>
+    </motion.div>
   );
-}
+};

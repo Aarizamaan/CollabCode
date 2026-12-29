@@ -12,6 +12,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { useTheme } from '../contexts/themeContextDef';
 import { LANGUAGE_CONFIG } from '../types';
 import { PlaitLogo } from '../components/PlaitLogo';
 import { ThemeToggle } from '../components/ThemeToggle';
@@ -20,13 +21,17 @@ import { Spotlight } from '../components/aceternity/Spotlight';
 import { BackgroundBeams } from '../components/aceternity/BackgroundBeams';
 import { HoverBorderGradient } from '../components/aceternity/HoverBorderGradient';
 import { FlipWords } from '../components/aceternity/FlipWords';
-import { AnimatedTooltip } from '../components/aceternity/AnimatedTooltip';
+import {
+  AnimatedTooltip,
+  type AnimatedTooltipItem,
+} from '../components/aceternity/AnimatedTooltip';
 import { TracingBeam } from '../components/aceternity/TracingBeam';
 import { BentoFeatureGrid } from '../components/aceternity/BentoFeatureGrid';
 import { MacbookScroll } from '../components/aceternity/MacbookScroll';
-import { GridBoxesBackground } from '../components/aceternity/GridBoxesBackground';
+import { Boxes } from '../components/aceternity/GridBoxesBackground';
 import { WavyBackground } from '../components/aceternity/WavyBackground';
 import { LiquidGlass } from '../components/aceternity/LiquidGlass';
+import { GlowingEffect } from '../components/aceternity/GlowingEffect';
 import {
   ClosedLoopVerifyVisual,
   CopyPasteVsRoomVisual,
@@ -136,11 +141,36 @@ const DEMO_STAGES: Record<
   },
 };
 
-const COLLABORATOR_PEERS = [
-  { id: 1, name: 'Aariz', role: 'Room Host', color: '#E8A23B', initials: 'AA' },
-  { id: 2, name: 'Maya', role: 'Pair Engineer', color: '#60A5FA', initials: 'MK' },
-  { id: 3, name: 'Elena', role: 'Reviewer', color: '#34D399', initials: 'ER' },
-  { id: 4, name: 'Debug AI', role: 'Fix Verifier', color: '#ECEAE4', initials: 'AI' },
+function makeAvatarSvg(initials: string, bg: string, fg = '#090A0D') {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="48" fill="${bg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="system-ui,sans-serif" font-size="34" font-weight="700" fill="${fg}">${initials}</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+const COLLABORATOR_PEERS: AnimatedTooltipItem[] = [
+  {
+    id: 1,
+    name: 'Aariz',
+    designation: 'Room Host',
+    image: makeAvatarSvg('AA', '#E8A23B'),
+  },
+  {
+    id: 2,
+    name: 'Maya',
+    designation: 'Pair Engineer',
+    image: makeAvatarSvg('MK', '#60A5FA'),
+  },
+  {
+    id: 3,
+    name: 'Elena',
+    designation: 'Reviewer',
+    image: makeAvatarSvg('ER', '#34D399'),
+  },
+  {
+    id: 4,
+    name: 'Debug AI',
+    designation: 'Fix Verifier',
+    image: makeAvatarSvg('AI', '#ECEAE4'),
+  },
 ];
 
 const STORY_CHAPTERS = [
@@ -218,6 +248,7 @@ function LayeredDeck({
 
 export function LandingPage() {
   const { user } = useAuth();
+  const { theme } = useTheme();
   const [stage, setStage] = useState<DemoStage>('edit');
   const [simRunning, setSimRunning] = useState(false);
 
@@ -309,7 +340,7 @@ export function LandingPage() {
               transition={{ duration: 0.45 }}
               className="flex justify-center mb-6"
             >
-              <HoverBorderGradient>
+              <HoverBorderGradient as="div">
                 <Sparkles className="w-3.5 h-3.5 text-[var(--pc-amber)]" />
                 <span>Multiplayer Code Studio + Self-Verifying AI</span>
               </HoverBorderGradient>
@@ -367,9 +398,19 @@ export function LandingPage() {
               </div>
             </motion.div>
 
-            {/* Liquid Glass Interactive Pill */}
-            <div className="mt-8 flex justify-center">
-              <LiquidGlass className="rounded-full px-4 py-1.5 border border-white/20">
+            {/* Official Aceternity Liquid Glass Interactive Lens */}
+            <div className="mt-8 relative flex justify-center">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-10 rounded-full bg-gradient-to-r from-[var(--pc-amber)]/35 via-[var(--pc-cobalt)]/30 to-[var(--pc-sage)]/35 blur-md"
+              />
+              <LiquidGlass
+                className="px-5 py-2 border border-white/25 dark:border-white/20"
+                bevelDepth={12}
+                scale={36}
+                aberration={4}
+                tint={theme === 'light' ? 0.35 : 0.14}
+              >
                 <div className="flex items-center gap-2.5 text-[11px] font-mono-code text-[var(--pc-text)]">
                   <span className="w-2 h-2 rounded-full bg-[var(--pc-sage)] animate-pulse" />
                   <span>Scroll to unfold studio &amp; glide between layers</span>
@@ -537,9 +578,11 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* LAYER 2: Features Deck (Interactive Background Boxes + 3D Cards + Dot Shader + Liquid Glass) */}
+      {/* LAYER 2: Features Deck (Official Aceternity BackgroundBoxes + 3D Cards + CanvasRevealEffect + LiquidGlass) */}
       <LayeredDeck id="features" zClass="z-20" bgClass="bg-[var(--pc-bg-elevated)]">
-        <GridBoxesBackground />
+        <div className="absolute inset-0 overflow-hidden [mask-image:radial-gradient(ellipse_at_center,white_30%,transparent_86%)]">
+          <Boxes className="opacity-45 dark:opacity-55" />
+        </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
@@ -552,9 +595,16 @@ export function LandingPage() {
               </h2>
             </div>
 
-            <LiquidGlass className="rounded-2xl px-4 py-3 border border-[var(--pc-border-strong)] self-start md:self-auto">
+            <LiquidGlass
+              radius={18}
+              bevelDepth={12}
+              scale={32}
+              aberration={3}
+              tint={theme === 'light' ? 0.42 : 0.1}
+              className="px-4 py-3 border border-[var(--pc-border-strong)] self-start md:self-auto"
+            >
               <p className="text-xs text-[var(--pc-text)] max-w-xs leading-relaxed">
-                Move across cards below to tilt in 3D, trigger dot-matrix shaders, and toggle live permissions.
+                Hover over cards below to tilt in 3D, trigger interactive shader previews, and test live room guardrails.
               </p>
             </LiquidGlass>
           </div>
@@ -563,62 +613,80 @@ export function LandingPage() {
         </div>
       </LayeredDeck>
 
-      {/* LAYER 3: Kinetic Workflow Narrative Deck (Aceternity WavyBackground + TracingBeam + Motion Visuals) */}
+      {/* LAYER 3: Kinetic Workflow Narrative Deck (Official Aceternity WavyBackground + TracingBeam + GlowingEffect) */}
       <LayeredDeck id="workflow" zClass="z-30" bgClass="bg-[var(--pc-bg)]">
-        <WavyBackground waveOpacity={0.28} />
-
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
-          <div className="max-w-3xl mb-14">
-            <span className="font-mono-code text-xs uppercase tracking-[0.18em] text-[var(--pc-sage)]">
-              The Workflow
-            </span>
-            <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] mt-2 text-[var(--pc-text)]">
-              Why blind AI chats break down—and how PlaitCode closes the loop.
-            </h2>
-          </div>
-
-          <TracingBeam>
-            <div className="space-y-10">
-              {STORY_CHAPTERS.map((chap) => {
-                const VisualComponent = chap.Visual;
-                return (
-                  <motion.article
-                    key={chap.step}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-60px' }}
-                    transition={{ duration: 0.45 }}
-                    className="pc-panel rounded-2xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center backdrop-blur-md"
-                  >
-                    <div className="lg:col-span-6 space-y-3">
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono-code text-xs px-2.5 py-0.5 rounded-full bg-[var(--pc-amber)]/15 text-[var(--pc-amber)] border border-[var(--pc-amber)]/30">
-                          {chap.step}
-                        </span>
-                        <span className="font-mono-code text-xs uppercase tracking-wider text-[var(--pc-text-muted)]">
-                          {chap.eyebrow}
-                        </span>
-                      </div>
-                      <h3 className="font-display text-xl sm:text-2xl font-semibold text-[var(--pc-text)]">
-                        {chap.title}
-                      </h3>
-                      <p className="text-sm text-[var(--pc-text-secondary)] leading-relaxed">
-                        {chap.body}
-                      </p>
-                      <div className="pt-2 font-mono-code text-xs text-[var(--pc-sage)]">
-                        → {chap.callout}
-                      </div>
-                    </div>
-
-                    <div className="lg:col-span-6">
-                      <VisualComponent />
-                    </div>
-                  </motion.article>
-                );
-              })}
+        <WavyBackground
+          containerClassName="w-full py-20 lg:py-28"
+          backgroundFill={theme === 'light' ? '#F4F0E7' : '#07080B'}
+          colors={
+            theme === 'light'
+              ? ['#C97A10', '#059669', '#2563EB', '#F59E0B', '#10B981']
+              : ['#E8A23B', '#34D399', '#60A5FA', '#F59E0B', '#38BDF8']
+          }
+          waveOpacity={theme === 'light' ? 0.18 : 0.28}
+          blur={16}
+          speed="slow"
+        >
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl mb-14">
+              <span className="font-mono-code text-xs uppercase tracking-[0.18em] text-[var(--pc-sage)]">
+                The Workflow
+              </span>
+              <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] mt-2 text-[var(--pc-text)]">
+                Why blind AI chats break down—and how PlaitCode closes the loop.
+              </h2>
             </div>
-          </TracingBeam>
-        </div>
+
+            <TracingBeam>
+              <div className="space-y-10">
+                {STORY_CHAPTERS.map((chap) => {
+                  const VisualComponent = chap.Visual;
+                  return (
+                    <motion.article
+                      key={chap.step}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: '-60px' }}
+                      transition={{ duration: 0.45 }}
+                      className="relative pc-panel rounded-2xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center backdrop-blur-md"
+                    >
+                      <GlowingEffect
+                        spread={40}
+                        glow={true}
+                        disabled={false}
+                        proximity={64}
+                        inactiveZone={0.01}
+                      />
+                      <div className="relative z-10 lg:col-span-6 space-y-3">
+                        <div className="flex items-center gap-3">
+                          <span className="font-mono-code text-xs px-2.5 py-0.5 rounded-full bg-[var(--pc-amber)]/15 text-[var(--pc-amber)] border border-[var(--pc-amber)]/30">
+                            {chap.step}
+                          </span>
+                          <span className="font-mono-code text-xs uppercase tracking-wider text-[var(--pc-text-muted)]">
+                            {chap.eyebrow}
+                          </span>
+                        </div>
+                        <h3 className="font-display text-xl sm:text-2xl font-semibold text-[var(--pc-text)]">
+                          {chap.title}
+                        </h3>
+                        <p className="text-sm text-[var(--pc-text-secondary)] leading-relaxed">
+                          {chap.body}
+                        </p>
+                        <div className="pt-2 font-mono-code text-xs text-[var(--pc-sage)]">
+                          → {chap.callout}
+                        </div>
+                      </div>
+
+                      <div className="relative z-10 lg:col-span-6">
+                        <VisualComponent />
+                      </div>
+                    </motion.article>
+                  );
+                })}
+              </div>
+            </TracingBeam>
+          </div>
+        </WavyBackground>
       </LayeredDeck>
 
       {/* LAYER 4: Languages + BackgroundBeams CTA + Watermark Footer */}

@@ -1,64 +1,96 @@
-import { useState } from 'react';
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { useState, useRef, type MouseEvent } from 'react';
+import {
+  motion,
+  useTransform,
+  AnimatePresence,
+  useMotionValue,
+  useSpring,
+} from 'framer-motion';
 
-export interface TooltipPerson {
+export interface AnimatedTooltipItem {
   id: number;
   name: string;
-  role: string;
-  color: string;
-  initials: string;
+  designation: string;
+  image: string;
 }
 
-export function AnimatedTooltip({ items }: { items: TooltipPerson[] }) {
+export const AnimatedTooltip = ({ items }: { items: AnimatedTooltipItem[] }) => {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const springConfig = { stiffness: 100, damping: 15 };
   const x = useMotionValue(0);
-  const rotate = useSpring(useTransform(x, [-80, 80], [-18, 18]), { stiffness: 120, damping: 14 });
-  const translateX = useSpring(useTransform(x, [-80, 80], [-20, 20]), {
-    stiffness: 120,
-    damping: 14,
-  });
+  const animationFrameRef = useRef<number | null>(null);
+
+  const rotate = useSpring(
+    useTransform(x, [-100, 100], [-45, 45]),
+    springConfig,
+  );
+  const translateX = useSpring(
+    useTransform(x, [-100, 100], [-50, 50]),
+    springConfig,
+  );
+
+  const handleMouseMove = (event: MouseEvent<HTMLImageElement>) => {
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+    }
+    const target = event.currentTarget;
+    const offsetX = event.nativeEvent.offsetX;
+    animationFrameRef.current = requestAnimationFrame(() => {
+      const halfWidth = target.offsetWidth / 2;
+      x.set(offsetX - halfWidth);
+    });
+  };
 
   return (
     <div className="flex items-center">
       {items.map((item) => (
         <div
-          key={item.id}
-          className="relative -mr-2.5 group"
+          className="group relative -mr-3"
+          key={item.name}
           onMouseEnter={() => setHoveredIndex(item.id)}
           onMouseLeave={() => setHoveredIndex(null)}
-          onMouseMove={(e) => {
-            const half = e.currentTarget.offsetWidth / 2;
-            x.set(e.nativeEvent.offsetX - half);
-          }}
         >
           <AnimatePresence>
             {hoveredIndex === item.id && (
               <motion.div
-                initial={{ opacity: 0, y: 14, scale: 0.8 }}
+                initial={{ opacity: 0, y: 20, scale: 0.6 }}
                 animate={{
                   opacity: 1,
                   y: 0,
                   scale: 1,
-                  transition: { type: 'spring', stiffness: 280, damping: 18 },
+                  transition: {
+                    type: 'spring',
+                    stiffness: 260,
+                    damping: 10,
+                  },
                 }}
-                exit={{ opacity: 0, y: 10, scale: 0.85 }}
-                style={{ translateX, rotate }}
-                className="pointer-events-none absolute -top-14 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center justify-center rounded-lg bg-[var(--pc-surface-1)] border border-[var(--pc-border-strong)] px-3 py-1.5 shadow-xl whitespace-nowrap"
+                exit={{ opacity: 0, y: 20, scale: 0.6 }}
+                style={{
+                  translateX,
+                  rotate,
+                  whiteSpace: 'nowrap',
+                }}
+                className="absolute -top-16 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center justify-center rounded-md bg-black px-4 py-2 text-xs shadow-xl"
               >
-                <span className="text-xs font-semibold text-[var(--pc-text)]">{item.name}</span>
-                <span className="text-[10px] font-mono-code text-[var(--pc-text-secondary)]">{item.role}</span>
+                <div className="absolute inset-x-10 -bottom-px z-30 h-px w-[20%] bg-gradient-to-r from-transparent via-emerald-500 to-transparent" />
+                <div className="absolute -bottom-px left-10 z-30 h-px w-[40%] bg-gradient-to-r from-transparent via-sky-500 to-transparent" />
+                <div className="relative z-30 text-sm font-bold text-white">
+                  {item.name}
+                </div>
+                <div className="text-[11px] text-neutral-300">{item.designation}</div>
               </motion.div>
             )}
           </AnimatePresence>
-
-          <div
-            className="relative h-9 w-9 rounded-full border-2 border-[var(--pc-bg)] flex items-center justify-center text-xs font-bold text-[#090A0D] transition-transform duration-200 group-hover:scale-110 group-hover:z-30 cursor-default shadow-md"
-            style={{ backgroundColor: item.color }}
-          >
-            {item.initials}
-          </div>
+          <img
+            onMouseMove={handleMouseMove}
+            height={100}
+            width={100}
+            src={item.image}
+            alt={item.name}
+            className="relative !m-0 h-11 w-11 rounded-full border-2 border-[var(--pc-bg)] object-cover object-top !p-0 transition duration-500 group-hover:z-30 group-hover:scale-105"
+          />
         </div>
       ))}
     </div>
   );
-}
+};

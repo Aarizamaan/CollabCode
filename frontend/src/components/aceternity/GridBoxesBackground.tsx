@@ -1,48 +1,78 @@
-import { memo, useMemo } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
+import { cn } from '../../lib/utils';
 
-const PALETTE = [
-  'rgba(232, 162, 59, 0.22)',
-  'rgba(52, 211, 153, 0.20)',
-  'rgba(96, 165, 250, 0.20)',
-  'rgba(245, 158, 11, 0.18)',
+const BOX_COLORS = [
+  '#93c5fd',
+  '#f9a8d4',
+  '#86efac',
+  '#fde047',
+  '#fca5a5',
+  '#d8b4fe',
+  '#93c5fd',
+  '#a5b4fc',
+  '#c4b5fd',
 ];
 
-function GridBoxesInner({ className = '' }: { className?: string }) {
-  const rows = useMemo(() => new Array(16).fill(0), []);
-  const cols = useMemo(() => new Array(22).fill(0), []);
+export const BoxesCore = ({ className, ...rest }: { className?: string }) => {
+  const rows = new Array(52).fill(1);
+  const cols = new Array(34).fill(1);
 
   return (
     <div
-      aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 overflow-hidden [mask-image:radial-gradient(ellipse_at_center,white_35%,transparent_85%)] ${className}`}
+      style={{
+        transform:
+          'translate(-40%,-60%) skewX(-48deg) skewY(14deg) scale(0.675) rotate(0deg) translateZ(0)',
+      }}
+      className={cn(
+        'absolute -top-1/4 left-1/4 z-0 flex h-full w-full -translate-x-1/2 -translate-y-1/2 p-4',
+        className,
+      )}
+      {...rest}
     >
-      <div
-        style={{
-          transform: 'translate(-25%, -20%) skewX(-36deg) skewY(12deg) scale(0.9)',
-        }}
-        className="flex flex-col opacity-70"
-      >
-        {rows.map((_, r) => (
-          <div key={`r-${r}`} className="flex">
-            {cols.map((__, c) => {
-              const color = PALETTE[(r * 7 + c * 3) % PALETTE.length];
-              return (
-                <motion.div
-                  key={`c-${r}-${c}`}
-                  whileHover={{
-                    backgroundColor: color,
-                    transition: { duration: 0 },
-                  }}
-                  className="pointer-events-auto h-12 w-16 border-r border-t border-[var(--pc-border)] transition-colors duration-700"
-                />
-              );
-            })}
-          </div>
-        ))}
-      </div>
+      {rows.map((_, i) => (
+        <motion.div
+          key={`row-${i}`}
+          className="relative h-8 w-16 border-l border-neutral-300/60 dark:border-slate-700"
+        >
+          {cols.map((__, j) => {
+            const hoverColor = BOX_COLORS[(i * 7 + j * 13) % BOX_COLORS.length];
+            return (
+              <motion.div
+                whileHover={{
+                  backgroundColor: hoverColor,
+                  transition: { duration: 0 },
+                }}
+                animate={{
+                  transition: { duration: 2 },
+                }}
+                key={`col-${j}`}
+                className="relative h-8 w-16 border-t border-r border-neutral-300/60 dark:border-slate-700"
+              >
+                {j % 2 === 0 && i % 2 === 0 ? (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth="1.5"
+                    stroke="currentColor"
+                    className="pointer-events-none absolute -top-[14px] -left-[22px] h-6 w-10 stroke-[1px] text-neutral-400/50 dark:text-slate-700"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M12 6v12m6-6H6"
+                    />
+                  </svg>
+                ) : null}
+              </motion.div>
+            );
+          })}
+        </motion.div>
+      ))}
     </div>
   );
-}
+};
 
-export const GridBoxesBackground = memo(GridBoxesInner);
+export const Boxes = React.memo(BoxesCore);
+export const GridBoxesBackground = Boxes;
