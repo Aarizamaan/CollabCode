@@ -23,7 +23,7 @@ import { FlipWords } from '../components/aceternity/FlipWords';
 import { AnimatedTooltip } from '../components/aceternity/AnimatedTooltip';
 import { TracingBeam } from '../components/aceternity/TracingBeam';
 import { BentoFeatureGrid } from '../components/aceternity/BentoFeatureGrid';
-import { MacbookScrollStage } from '../components/aceternity/MacbookScrollStage';
+import { MacbookScroll } from '../components/aceternity/MacbookScroll';
 import { GridBoxesBackground } from '../components/aceternity/GridBoxesBackground';
 import { WavyBackground } from '../components/aceternity/WavyBackground';
 import { LiquidGlass } from '../components/aceternity/LiquidGlass';
@@ -378,155 +378,161 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Aceternity MacBook Scroll Display wrapping Interactive Live Studio */}
-          <div className="mt-10">
-            <MacbookScrollStage title="interview-room · main.cpp">
-              {/* Studio Window Header */}
-              <div className="px-4 sm:px-5 py-3 bg-[#12151C] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#F25F5C]/80" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#E8A23B]/80" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#34D399]/80" />
-                  </div>
-                  <span className="font-mono-code text-xs text-[#9499A6]">
-                    interview-room · main.cpp
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className={`font-mono-code text-[11px] px-2.5 py-0.5 rounded-full border ${demo.statusTone}`}>
-                    {demo.statusText}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleRunSimulation}
-                    disabled={simRunning}
-                    className="px-3 py-1 rounded-lg bg-[#E8A23B] hover:bg-[#f0b152] disabled:opacity-60 text-[#090A0D] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
-                  >
-                    <Play className="w-3 h-3 fill-current" />
-                    {simRunning ? 'Verifying...' : 'Run & Debug'}
-                  </button>
-                </div>
-              </div>
-
-              {/* Interactive Stage Selector Bar */}
-              <div className="px-4 py-2 bg-[#090A0D] border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1">
-                  {(
-                    [
-                      ['edit', '1. Live Room'],
-                      ['error', '2. Real Error'],
-                      ['verified', '3. Verified Fix'],
-                      ['applied', '4. Approved'],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => setStage(key)}
-                      className={`relative px-2.5 py-1 rounded-md font-mono-code text-[11px] transition-colors ${
-                        stage === key ? 'text-[#F4F1EA]' : 'text-[#5C6270] hover:text-[#9499A6]'
-                      }`}
-                    >
-                      {stage === key && (
-                        <motion.span
-                          layoutId="landing-demo-pill"
-                          className="absolute inset-0 rounded-md bg-[#171A22] border border-white/[0.1]"
-                          transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                        />
-                      )}
-                      <span className="relative z-10">{label}</span>
-                    </button>
-                  ))}
-                </div>
-                {stage !== 'edit' && (
-                  <button
-                    type="button"
-                    onClick={() => setStage('edit')}
-                    className="text-[11px] font-mono-code text-[#7D8494] hover:text-[#F4F1EA] inline-flex items-center gap-1 transition-colors"
-                  >
-                    <RotateCcw className="w-3 h-3" /> Reset demo
-                  </button>
-                )}
-              </div>
-
-              {/* Split Code + Telemetry Output Preview */}
-              <div className="grid grid-cols-1 md:grid-cols-12 text-left">
-                <div className="md:col-span-7 p-4 sm:p-5 bg-[#07080B] font-mono-code text-xs leading-6 space-y-1 border-b md:border-b-0 md:border-r border-white/[0.08]">
-                  {demo.lines.map((line) => (
-                    <div
-                      key={line.n}
-                      className={`flex items-center justify-between gap-2 px-2.5 py-0.5 rounded ${
-                        line.tone === 'error'
-                          ? 'bg-[#F25F5C]/12 border-l-2 border-[#F25F5C] text-[#FECACA]'
-                          : line.tone === 'fixed'
-                          ? 'bg-[#34D399]/12 border-l-2 border-[#34D399] text-[#A7F3D0]'
-                          : 'text-[#D6D3CC]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-4 text-[#5C6270] select-none shrink-0">{line.n}</span>
-                        <code className="truncate">{line.text}</code>
+          {/* Official Aceternity MacBook Scroll Display wrapping Interactive Live Studio */}
+          <div className="mt-6">
+            <MacbookScroll
+              title="Scroll to reveal PlaitCode Studio"
+              showGradient={false}
+              screen={
+                <div className="h-full w-full flex flex-col justify-between bg-[#07080B]">
+                  {/* Studio Window Header */}
+                  <div className="px-3.5 py-2 bg-[#12151C] border-b border-white/[0.08] flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-1">
+                        <span className="w-2 h-2 rounded-full bg-[#F25F5C]/80" />
+                        <span className="w-2 h-2 rounded-full bg-[#E8A23B]/80" />
+                        <span className="w-2 h-2 rounded-full bg-[#34D399]/80" />
                       </div>
-                      {line.tag && (
-                        <span
-                          className="text-[10px] font-semibold px-1.5 py-0.5 rounded text-[#090A0D] shrink-0"
-                          style={{ backgroundColor: line.tag.color }}
-                        >
-                          {line.tag.name}
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                <div className="md:col-span-5 p-4 sm:p-5 bg-[#0D0F14] flex flex-col justify-between gap-4">
-                  <div className="space-y-3">
-                    <div className="flex items-start gap-2 text-xs text-[#D6D3CC] leading-relaxed">
-                      {stage === 'error' ? (
-                        <ShieldAlert className="w-4 h-4 text-[#F25F5C] shrink-0 mt-0.5" />
-                      ) : (
-                        <CheckCircle2 className="w-4 h-4 text-[#34D399] shrink-0 mt-0.5" />
-                      )}
-                      <span>{demo.summary}</span>
+                      <span className="font-mono-code text-[11px] text-[#9499A6]">
+                        interview-room · main.cpp
+                      </span>
                     </div>
 
-                    <div className="rounded-xl bg-[#07080B] border border-white/[0.08] p-3">
-                      <div className="flex items-center gap-1.5 font-mono-code text-[10px] uppercase tracking-wider text-[#7D8494] mb-1.5">
-                        <Terminal className="w-3 h-3" /> {demo.outputTitle}
-                      </div>
-                      <pre className="font-mono-code text-[11px] text-[#EFECE6] whitespace-pre-wrap leading-relaxed">
-                        {demo.outputBody}
-                      </pre>
-                    </div>
-                  </div>
-
-                  {stage === 'verified' ? (
                     <div className="flex items-center gap-2">
+                      <span className={`font-mono-code text-[10px] px-2 py-0.5 rounded-full border ${demo.statusTone}`}>
+                        {demo.statusText}
+                      </span>
                       <button
                         type="button"
-                        onClick={() => setStage('applied')}
-                        className="flex-1 py-2 rounded-lg bg-[#34D399] hover:bg-[#4ade80] text-[#07150E] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                        onClick={handleRunSimulation}
+                        disabled={simRunning}
+                        className="px-2.5 py-1 rounded-md bg-[#E8A23B] hover:bg-[#f0b152] disabled:opacity-60 text-[#090A0D] text-[10px] font-semibold inline-flex items-center gap-1 transition-colors"
                       >
-                        <GitMerge className="w-3.5 h-3.5" /> Approve &amp; Apply
+                        <Play className="w-2.5 h-2.5 fill-current" />
+                        {simRunning ? 'Verifying...' : 'Run & Debug'}
                       </button>
+                    </div>
+                  </div>
+
+                  {/* Interactive Stage Selector Bar */}
+                  <div className="px-3 py-1.5 bg-[#090A0D] border-b border-white/[0.06] flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1">
+                      {(
+                        [
+                          ['edit', '1. Live Room'],
+                          ['error', '2. Real Error'],
+                          ['verified', '3. Verified Fix'],
+                          ['applied', '4. Approved'],
+                        ] as const
+                      ).map(([key, label]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setStage(key)}
+                          className={`relative px-2 py-0.5 rounded font-mono-code text-[10px] transition-colors ${
+                            stage === key ? 'text-[#F4F1EA]' : 'text-[#5C6270] hover:text-[#9499A6]'
+                          }`}
+                        >
+                          {stage === key && (
+                            <motion.span
+                              layoutId="landing-demo-pill"
+                              className="absolute inset-0 rounded bg-[#171A22] border border-white/[0.1]"
+                              transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                            />
+                          )}
+                          <span className="relative z-10">{label}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {stage !== 'edit' && (
                       <button
                         type="button"
                         onClick={() => setStage('edit')}
-                        className="px-3 py-2 rounded-lg bg-[#171A21] border border-white/[0.08] text-xs text-[#9499A6] hover:text-[#F4F1EA]"
+                        className="text-[10px] font-mono-code text-[#7D8494] hover:text-[#F4F1EA] inline-flex items-center gap-1 transition-colors"
                       >
-                        Reject
+                        <RotateCcw className="w-2.5 h-2.5" /> Reset
                       </button>
+                    )}
+                  </div>
+
+                  {/* Split Code + Telemetry Output Preview */}
+                  <div className="flex-1 grid grid-cols-12 text-left min-h-0">
+                    <div className="col-span-7 p-3 bg-[#07080B] font-mono-code text-[10px] leading-5 space-y-0.5 border-r border-white/[0.08]">
+                      {demo.lines.map((line) => (
+                        <div
+                          key={line.n}
+                          className={`flex items-center justify-between gap-1.5 px-2 py-0.5 rounded ${
+                            line.tone === 'error'
+                              ? 'bg-[#F25F5C]/12 border-l-2 border-[#F25F5C] text-[#FECACA]'
+                              : line.tone === 'fixed'
+                              ? 'bg-[#34D399]/12 border-l-2 border-[#34D399] text-[#A7F3D0]'
+                              : 'text-[#D6D3CC]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="w-3 text-[#5C6270] select-none shrink-0">{line.n}</span>
+                            <code className="truncate">{line.text}</code>
+                          </div>
+                          {line.tag && (
+                            <span
+                              className="text-[8px] font-semibold px-1 py-0.5 rounded text-[#090A0D] shrink-0"
+                              style={{ backgroundColor: line.tag.color }}
+                            >
+                              {line.tag.name}
+                            </span>
+                          )}
+                        </div>
+                      ))}
                     </div>
-                  ) : (
-                    <div className="text-[11px] font-mono-code text-[#5C6270]">
-                      Human approval required before editing shared code.
+
+                    <div className="col-span-5 p-3 bg-[#0D0F14] flex flex-col justify-between gap-2">
+                      <div className="space-y-2">
+                        <div className="flex items-start gap-1.5 text-[10px] text-[#D6D3CC] leading-snug">
+                          {stage === 'error' ? (
+                            <ShieldAlert className="w-3.5 h-3.5 text-[#F25F5C] shrink-0 mt-0.5" />
+                          ) : (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#34D399] shrink-0 mt-0.5" />
+                          )}
+                          <span>{demo.summary}</span>
+                        </div>
+
+                        <div className="rounded-lg bg-[#07080B] border border-white/[0.08] p-2">
+                          <div className="flex items-center gap-1 font-mono-code text-[9px] uppercase tracking-wider text-[#7D8494] mb-1">
+                            <Terminal className="w-2.5 h-2.5" /> {demo.outputTitle}
+                          </div>
+                          <pre className="font-mono-code text-[9px] text-[#EFECE6] whitespace-pre-wrap leading-relaxed">
+                            {demo.outputBody}
+                          </pre>
+                        </div>
+                      </div>
+
+                      {stage === 'verified' ? (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setStage('applied')}
+                            className="flex-1 py-1.5 rounded bg-[#34D399] hover:bg-[#4ade80] text-[#07150E] text-[10px] font-semibold inline-flex items-center justify-center gap-1 transition-colors"
+                          >
+                            <GitMerge className="w-3 h-3" /> Approve &amp; Apply
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setStage('edit')}
+                            className="px-2 py-1.5 rounded bg-[#171A21] border border-white/[0.08] text-[10px] text-[#9499A6]"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="text-[9px] font-mono-code text-[#5C6270]">
+                          Human approval required before editing shared code.
+                        </div>
+                      )}
                     </div>
-                  )}
+                  </div>
                 </div>
-              </div>
-            </MacbookScrollStage>
+              }
+            />
           </div>
         </div>
       </section>

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
+    "@tabler/icons-react": "^3.64.0",
     "@tailwindcss/vite": "^4.3.0",
     "axios": "^1.17.0",
     "framer-motion": "^15.0.3",
