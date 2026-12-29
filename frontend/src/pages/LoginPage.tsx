@@ -5,8 +5,6 @@ import { useAuth } from '../hooks/useAuth';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { PlaitLogo } from '../components/PlaitLogo';
 import { ThemeToggle } from '../components/ThemeToggle';
-import { BackgroundBeams } from '../components/aceternity/BackgroundBeams';
-import { DotMatrixShader } from '../components/aceternity/DotMatrixShader';
 import { BottomGradient, GlowingInputContainer } from '../components/aceternity/AuthGlowPrimitives';
 
 export function LoginPage() {
@@ -51,27 +49,32 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--pc-bg)] text-[var(--pc-text)] grid grid-cols-1 lg:grid-cols-12 relative overflow-hidden">
-      {/* Left Visual Storytelling Column */}
-      <div className="hidden lg:flex lg:col-span-6 relative overflow-hidden border-r border-[var(--pc-border)] p-12 flex-col justify-between bg-[var(--pc-bg-elevated)]">
-        <DotMatrixShader
-          dotSize={2.4}
-          totalSize={16}
-          speed={0.85}
-          maxOpacity={0.48}
-          centerFade
-          className="absolute inset-0 w-full h-full"
-        />
-        <BackgroundBeams className="opacity-65" />
+    <div className="min-h-screen bg-[#06080E] text-[#F4F1EA] grid grid-cols-1 lg:grid-cols-12 relative overflow-hidden">
+      {/* Full-page Aceternity colourful-office background */}
+      <img
+        src="/images/colourful-office.webp"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 h-full w-full object-cover object-center select-none"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 bg-gradient-to-r from-[#06080E]/82 via-[#06080E]/48 to-[#06080E]/38"
+      />
 
-        <div className="relative z-10 flex items-center justify-between">
-          <Link to="/">
+      {/* Left Visual Storytelling Column */}
+      <div className="hidden lg:flex lg:col-span-6 relative z-10 border-r border-white/10 p-12 flex-col justify-between">
+        <div className="flex items-center justify-between">
+          <Link
+            to="/"
+            style={{ '--pc-text': '#F4F1EA', '--pc-text-muted': '#9CA3B2', '--pc-surface-2': 'rgba(255,255,255,0.1)', '--pc-border-strong': 'rgba(255,255,255,0.18)' } as React.CSSProperties}
+          >
             <PlaitLogo size="md" subtitle="Collaborative Code Studio" />
           </Link>
           <div className="flex items-center gap-3">
             <Link
               to="/"
-              className="text-xs font-mono-code text-[var(--pc-text-secondary)] hover:text-[var(--pc-text)] inline-flex items-center gap-1.5 transition-colors"
+              className="text-xs font-mono-code text-[#CBD5E1] hover:text-white inline-flex items-center gap-1.5 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Overview
             </Link>
@@ -79,17 +82,17 @@ export function LoginPage() {
           </div>
         </div>
 
-        <div className="relative z-10 max-w-md space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--pc-surface-1)] border border-[var(--pc-border)] text-[11px] font-mono-code text-[var(--pc-amber)]">
+        <div className="max-w-md space-y-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-mono-code text-[#F5B041]">
             <Sparkles className="w-3.5 h-3.5" /> Welcome back to the studio
           </div>
 
-          <h2 className="font-display text-4xl font-bold tracking-[-0.03em] leading-[1.08]">
+          <h2 className="font-display text-4xl font-bold tracking-[-0.03em] leading-[1.08] text-white">
             Pick up the{' '}
-            <span className="font-editorial italic font-normal text-[var(--pc-amber)]">braid</span> right
+            <span className="font-editorial italic font-normal text-[#E8A23B]">braid</span> right
             where your team left off.
           </h2>
-          <p className="text-sm text-[var(--pc-text-secondary)] leading-relaxed">
+          <p className="text-sm text-[#D1D5DB] leading-relaxed">
             Jump back into your active coding rooms with preserved version history, named live cursors, and verified debugging.
           </p>
 
@@ -99,23 +102,23 @@ export function LoginPage() {
               { icon: Sparkles, text: 'AI fixes tested against the compiler before approval' },
               { icon: Lock, text: 'Host-only lock controls for interviews and demos' },
             ].map((item) => (
-              <div key={item.text} className="flex items-center gap-3 text-xs text-[var(--pc-text)]">
-                <item.icon className="w-4 h-4 text-[var(--pc-amber)] shrink-0" />
+              <div key={item.text} className="flex items-center gap-3 text-xs text-[#E5E7EB]">
+                <item.icon className="w-4 h-4 text-[#E8A23B] shrink-0" />
                 <span>{item.text}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="relative z-10 font-mono-code text-[11px] text-[var(--pc-text-muted)]">
+        <div className="font-mono-code text-[11px] text-white/55">
           PLAITCODE STUDIO // COLLABORATE · RUN · VERIFY
         </div>
       </div>
 
-      {/* Right Aceternity Auth Surface */}
-      <div className="lg:col-span-6 relative flex items-center justify-center p-6 sm:p-10">
+      {/* Right Frosted Auth Surface */}
+      <div className="lg:col-span-6 relative z-10 flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md relative z-10">
-          <div className="mb-8 flex items-center justify-between lg:hidden">
+          <div className="mb-8 flex items-center justify-between lg:hidden rounded-xl bg-black/45 backdrop-blur-md border border-white/10 px-4 py-2.5">
             <Link to="/">
               <PlaitLogo size="md" />
             </Link>
@@ -123,14 +126,14 @@ export function LoginPage() {
               <ThemeToggle />
               <Link
                 to="/"
-                className="text-xs font-mono-code text-[var(--pc-text-secondary)] hover:text-[var(--pc-text)] inline-flex items-center gap-1"
+                className="text-xs font-mono-code text-[#CBD5E1] hover:text-white inline-flex items-center gap-1"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Home
               </Link>
             </div>
           </div>
 
-          <div className="rounded-2xl pc-panel p-6 sm:p-8 shadow-xl">
+          <div className="rounded-2xl bg-[var(--pc-surface-1)]/80 backdrop-blur-2xl border border-[var(--pc-border-strong)] p-6 sm:p-8 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.75)]">
             <h1 className="font-display text-2xl font-bold tracking-[-0.025em] text-[var(--pc-text)]">
               Sign in to PlaitCode
             </h1>
