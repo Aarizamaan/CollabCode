@@ -286,7 +286,7 @@ export function LandingPage() {
       </header>
 
       {/* LAYER 1: Hero Deck (Spotlight + Dot Matrix Shader + MacbookScroll Showcase + Liquid Glass) */}
-      <section className="relative z-10 overflow-hidden pt-12 pb-24 sm:pt-18 sm:pb-32 bg-[var(--pc-bg)]">
+      <section className="relative z-10 overflow-x-clip pt-12 pb-20 sm:pt-16 sm:pb-24 bg-[var(--pc-bg)]">
         <Spotlight className="-top-40 left-0 md:left-48 md:-top-24" fill="var(--pc-amber)" />
 
         <DotMatrixShader
