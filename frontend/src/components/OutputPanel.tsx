@@ -25,13 +25,13 @@ export function OutputPanel({
   return (
     <div className="pc-panel rounded-xl p-3.5 space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="font-mono-code text-xs uppercase tracking-wider text-[#9499A6] inline-flex items-center gap-1.5">
-          <Terminal className="w-3.5 h-3.5 text-[#34D399]" /> Run Output
+        <h3 className="font-mono-code text-xs uppercase tracking-wider text-[var(--pc-text-secondary)] inline-flex items-center gap-1.5">
+          <Terminal className="w-3.5 h-3.5 text-[var(--pc-sage)]" /> Run Output
         </h3>
         <button
           onClick={onRun}
           disabled={!runnable || running}
-          className="px-3 py-1.5 rounded-lg bg-[#34D399] hover:bg-[#4ade80] disabled:bg-[#171A21] disabled:text-[#5C6270] text-[#07150E] text-xs font-semibold transition-colors inline-flex items-center gap-1"
+          className="px-3 py-1.5 rounded-lg bg-[var(--pc-sage)] hover:brightness-110 disabled:bg-[var(--pc-surface-2)] disabled:text-[var(--pc-text-muted)] text-[var(--pc-sage-ink)] text-xs font-semibold transition-all inline-flex items-center gap-1"
         >
           <Play className="w-3 h-3 fill-current" />
           {running ? 'Running...' : 'Run'}
@@ -39,13 +39,13 @@ export function OutputPanel({
       </div>
 
       {!runnable && (
-        <p className="text-xs text-[#F5C97B] bg-[#1B150A] border border-[#E8A23B]/25 rounded-lg p-2.5">
+        <p className="text-xs text-[var(--pc-text)] bg-[var(--pc-amber)]/15 border border-[var(--pc-amber)]/30 rounded-lg p-2.5">
           {LANGUAGE_CONFIG[language].label} is editor-only. Switch to a runnable language to execute.
         </p>
       )}
 
       <div>
-        <label className="text-[11px] font-mono-code text-[#7D8494] block mb-1">
+        <label className="text-[11px] font-mono-code text-[var(--pc-text-muted)] block mb-1">
           Program Input (stdin)
         </label>
         <textarea
@@ -53,12 +53,12 @@ export function OutputPanel({
           onChange={(e) => onStdinChange(e.target.value)}
           rows={2}
           placeholder="Optional stdin..."
-          className="w-full bg-[#07080B] border border-white/[0.08] rounded-lg p-2.5 text-xs text-[#F2EFE9] font-mono-code focus:border-[#E8A23B] focus:outline-none placeholder-[#5C6270]"
+          className="w-full bg-[var(--pc-surface-code)] border border-[var(--pc-border)] rounded-lg p-2.5 text-xs text-[var(--pc-text)] font-mono-code focus:border-[var(--pc-amber)] focus:outline-none placeholder-[var(--pc-text-muted)]"
         />
       </div>
 
       {error && (
-        <div className="bg-[#F25F5C]/10 border border-[#F25F5C]/30 text-[#FECACA] text-xs p-2.5 rounded-lg">
+        <div className="bg-[var(--pc-danger)]/10 border border-[var(--pc-danger)]/35 text-[var(--pc-danger-text)] text-xs p-2.5 rounded-lg">
           {error}
         </div>
       )}
@@ -69,23 +69,23 @@ export function OutputPanel({
             <span
               className={`px-2 py-0.5 rounded-md font-mono-code text-[11px] font-medium border ${
                 result.exitCode === 0
-                  ? 'bg-[#34D399]/10 text-[#34D399] border-[#34D399]/25'
-                  : 'bg-[#F25F5C]/10 text-[#FECACA] border-[#F25F5C]/30'
+                  ? 'bg-[var(--pc-sage)]/12 text-[var(--pc-sage)] border-[var(--pc-sage)]/30'
+                  : 'bg-[var(--pc-danger)]/10 text-[var(--pc-danger-text)] border-[var(--pc-danger)]/30'
               }`}
             >
               {result.status} (exit {result.exitCode})
             </span>
-            <span className="font-mono-code text-[11px] text-[#7D8494]">
+            <span className="font-mono-code text-[11px] text-[var(--pc-text-muted)]">
               {result.executionTimeMs} ms
             </span>
           </div>
 
           {result.compilerOutput && (
             <div>
-              <p className="font-mono-code text-[10px] uppercase tracking-wider text-[#E8A23B] mb-1">
+              <p className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--pc-amber)] mb-1">
                 Compiler
               </p>
-              <pre className="bg-[#07080B] border border-white/[0.08] rounded-lg p-2.5 text-xs text-[#F5C97B] font-mono-code whitespace-pre-wrap max-h-36 overflow-y-auto">
+              <pre className="bg-[var(--pc-surface-code)] border border-[var(--pc-border)] rounded-lg p-2.5 text-xs text-[var(--pc-amber)] font-mono-code whitespace-pre-wrap max-h-36 overflow-y-auto">
                 {result.compilerOutput}
               </pre>
             </div>
@@ -93,10 +93,10 @@ export function OutputPanel({
 
           {result.stdout && (
             <div>
-              <p className="font-mono-code text-[10px] uppercase tracking-wider text-[#9499A6] mb-1">
+              <p className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--pc-text-secondary)] mb-1">
                 Stdout
               </p>
-              <pre className="bg-[#07080B] border border-white/[0.08] rounded-lg p-2.5 text-xs text-[#F2EFE9] font-mono-code whitespace-pre-wrap max-h-44 overflow-y-auto">
+              <pre className="bg-[var(--pc-surface-code)] border border-[var(--pc-border)] rounded-lg p-2.5 text-xs text-[var(--pc-text)] font-mono-code whitespace-pre-wrap max-h-44 overflow-y-auto">
                 {result.stdout}
               </pre>
             </div>
@@ -104,10 +104,10 @@ export function OutputPanel({
 
           {result.stderr && (
             <div>
-              <p className="font-mono-code text-[10px] uppercase tracking-wider text-[#F25F5C] mb-1">
+              <p className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--pc-danger)] mb-1">
                 Stderr
               </p>
-              <pre className="bg-[#07080B] border border-[#F25F5C]/25 rounded-lg p-2.5 text-xs text-[#FECACA] font-mono-code whitespace-pre-wrap max-h-36 overflow-y-auto">
+              <pre className="bg-[var(--pc-surface-code)] border border-[var(--pc-danger)]/30 rounded-lg p-2.5 text-xs text-[var(--pc-danger-text)] font-mono-code whitespace-pre-wrap max-h-36 overflow-y-auto">
                 {result.stderr}
               </pre>
             </div>

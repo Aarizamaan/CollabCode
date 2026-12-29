@@ -88,13 +88,13 @@ export function DebugAgentPanel({
 
   return (
     <div className="pc-panel rounded-xl p-3.5 space-y-3">
-      <div className="flex gap-1 bg-[#090A0D] p-1 rounded-lg border border-white/[0.08]">
+      <div className="flex gap-1 bg-[var(--pc-bg)] p-1 rounded-lg border border-[var(--pc-border)]">
         <button
           onClick={() => setMode('debug')}
           className={`flex-1 py-1.5 text-xs rounded-md font-medium transition-colors ${
             mode === 'debug'
-              ? 'bg-[#E8A23B] text-[#090A0D] font-semibold'
-              : 'text-[#9499A6] hover:text-[#F2EFE9]'
+              ? 'bg-[var(--pc-amber)] text-[var(--pc-amber-ink)] font-semibold'
+              : 'text-[var(--pc-text-secondary)] hover:text-[var(--pc-text)]'
           }`}
         >
           Debug Agent
@@ -103,8 +103,8 @@ export function DebugAgentPanel({
           onClick={() => setMode('ask')}
           className={`flex-1 py-1.5 text-xs rounded-md font-medium transition-colors ${
             mode === 'ask'
-              ? 'bg-[#E8A23B] text-[#090A0D] font-semibold'
-              : 'text-[#9499A6] hover:text-[#F2EFE9]'
+              ? 'bg-[var(--pc-amber)] text-[var(--pc-amber-ink)] font-semibold'
+              : 'text-[var(--pc-text-secondary)] hover:text-[var(--pc-text)]'
           }`}
         >
           Ask AI
@@ -112,7 +112,7 @@ export function DebugAgentPanel({
       </div>
 
       {error && (
-        <div className="bg-[#F25F5C]/10 border border-[#F25F5C]/30 text-[#FECACA] text-xs p-2.5 rounded-lg">
+        <div className="bg-[var(--pc-danger)]/10 border border-[var(--pc-danger)]/35 text-[var(--pc-danger-text)] text-xs p-2.5 rounded-lg">
           {error}
         </div>
       )}
@@ -120,7 +120,7 @@ export function DebugAgentPanel({
       {mode === 'debug' ? (
         <div className="space-y-3">
           {!runnable && (
-            <p className="text-xs text-[#F5C97B] bg-[#1B150A] border border-[#E8A23B]/25 rounded-lg p-2.5">
+            <p className="text-xs text-[var(--pc-text)] bg-[var(--pc-amber)]/15 border border-[var(--pc-amber)]/30 rounded-lg p-2.5">
               {LANGUAGE_CONFIG[language].label} is editor-only; switch to a runnable language to run the debug agent.
             </p>
           )}
@@ -129,42 +129,42 @@ export function DebugAgentPanel({
             onChange={(e) => setIssueNote(e.target.value)}
             rows={2}
             placeholder="Optional: describe expected behavior or bug..."
-            className="w-full bg-[#07080B] border border-white/[0.08] rounded-lg p-2.5 text-xs text-[#F2EFE9] focus:border-[#E8A23B] focus:outline-none placeholder-[#5C6270]"
+            className="w-full bg-[var(--pc-surface-code)] border border-[var(--pc-border)] rounded-lg p-2.5 text-xs text-[var(--pc-text)] focus:border-[var(--pc-amber)] focus:outline-none placeholder-[var(--pc-text-muted)]"
           />
           <button
             onClick={handleDebug}
             disabled={!runnable || loading}
-            className="w-full py-2 rounded-lg bg-[#E8A23B] hover:bg-[#f0b152] disabled:bg-[#171A21] disabled:text-[#5C6270] text-[#090A0D] text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5"
+            className="w-full py-2 rounded-lg bg-[var(--pc-amber)] hover:bg-[var(--pc-amber-hover)] disabled:bg-[var(--pc-surface-2)] disabled:text-[var(--pc-text-muted)] text-[var(--pc-amber-ink)] text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5"
           >
             <Sparkles className="w-3.5 h-3.5" />
             {loading ? 'Running & Verifying Fix...' : 'Debug with AI Agent'}
           </button>
 
           {debugResult && (
-            <div className="space-y-2.5 pt-3 border-t border-white/[0.08]">
+            <div className="space-y-2.5 pt-3 border-t border-[var(--pc-border)]">
               <div className="flex items-center justify-between text-xs">
                 <span
                   className={`px-2 py-0.5 rounded-md font-mono-code text-[11px] font-medium border inline-flex items-center gap-1 ${
                     debugResult.verified
-                      ? 'bg-[#34D399]/10 text-[#34D399] border-[#34D399]/25'
-                      : 'bg-[#E8A23B]/10 text-[#E8A23B] border-[#E8A23B]/25'
+                      ? 'bg-[var(--pc-sage)]/12 text-[var(--pc-sage)] border-[var(--pc-sage)]/30'
+                      : 'bg-[var(--pc-amber)]/12 text-[var(--pc-amber)] border-[var(--pc-amber)]/30'
                   }`}
                 >
                   {debugResult.verified && <Check className="w-3 h-3" />}
                   {debugResult.verified ? 'Fix Verified' : 'Best Attempt'}
                 </span>
-                <span className="font-mono-code text-[11px] text-[#7D8494]">
+                <span className="font-mono-code text-[11px] text-[var(--pc-text-muted)]">
                   {debugResult.attempts} round(s)
                 </span>
               </div>
 
-              <p className="text-xs text-[#D6D3CC] leading-relaxed">{debugResult.reasoning}</p>
+              <p className="text-xs text-[var(--pc-text)] leading-relaxed">{debugResult.reasoning}</p>
 
-              <div className="flex gap-1 text-xs bg-[#090A0D] p-1 rounded-lg border border-white/[0.06] w-fit">
+              <div className="flex gap-1 text-xs bg-[var(--pc-bg)] p-1 rounded-lg border border-[var(--pc-border)] w-fit">
                 <button
                   onClick={() => setViewMode('fix')}
                   className={`px-2.5 py-1 rounded font-mono-code text-[11px] ${
-                    viewMode === 'fix' ? 'bg-[#171A21] text-[#F2EFE9]' : 'text-[#7D8494]'
+                    viewMode === 'fix' ? 'bg-[var(--pc-surface-2)] text-[var(--pc-text)]' : 'text-[var(--pc-text-muted)]'
                   }`}
                 >
                   Fix
@@ -172,19 +172,19 @@ export function DebugAgentPanel({
                 <button
                   onClick={() => setViewMode('original')}
                   className={`px-2.5 py-1 rounded font-mono-code text-[11px] ${
-                    viewMode === 'original' ? 'bg-[#171A21] text-[#F2EFE9]' : 'text-[#7D8494]'
+                    viewMode === 'original' ? 'bg-[var(--pc-surface-2)] text-[var(--pc-text)]' : 'text-[var(--pc-text-muted)]'
                   }`}
                 >
                   Original
                 </button>
               </div>
 
-              <pre className="bg-[#07080B] border border-white/[0.08] rounded-lg p-2.5 text-[11px] text-[#EFECE6] font-mono-code whitespace-pre-wrap max-h-52 overflow-y-auto">
+              <pre className="bg-[var(--pc-surface-code)] border border-[var(--pc-border)] rounded-lg p-2.5 text-[11px] text-[var(--pc-text)] font-mono-code whitespace-pre-wrap max-h-52 overflow-y-auto">
                 {viewMode === 'fix' ? debugResult.fixedCode : sourceAtStart}
               </pre>
 
               {docChangedSinceRun && (
-                <p className="text-[11px] text-[#F5C97B] bg-[#1B150A] border border-[#E8A23B]/30 rounded-lg p-2.5">
+                <p className="text-[11px] text-[var(--pc-text)] bg-[var(--pc-amber)]/15 border border-[var(--pc-amber)]/30 rounded-lg p-2.5">
                   The shared document changed while the agent was running. Review carefully before approving.
                 </p>
               )}
@@ -197,14 +197,14 @@ export function DebugAgentPanel({
                       setDebugResult(null);
                     }}
                     disabled={!canEdit}
-                    className="flex-1 py-2 rounded-lg bg-[#34D399] hover:bg-[#4ade80] disabled:bg-[#171A21] disabled:text-[#5C6270] text-[#07150E] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                    className="flex-1 py-2 rounded-lg bg-[var(--pc-sage)] hover:brightness-110 disabled:bg-[var(--pc-surface-2)] disabled:text-[var(--pc-text-muted)] text-[var(--pc-sage-ink)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all"
                   >
                     <GitMerge className="w-3.5 h-3.5" />
                     Approve &amp; Apply
                   </button>
                   <button
                     onClick={() => setDebugResult(null)}
-                    className="px-3 py-2 rounded-lg bg-[#171A21] hover:bg-[#1f242e] border border-white/[0.08] text-[#9499A6] text-xs inline-flex items-center gap-1"
+                    className="px-3 py-2 rounded-lg bg-[var(--pc-surface-2)] border border-[var(--pc-border)] text-[var(--pc-text-secondary)] hover:text-[var(--pc-text)] text-xs inline-flex items-center gap-1"
                   >
                     <X className="w-3.5 h-3.5" /> Reject
                   </button>
@@ -219,28 +219,28 @@ export function DebugAgentPanel({
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             rows={3}
-            placeholder="Ask Gemini about your code..."
-            className="w-full bg-[#07080B] border border-white/[0.08] rounded-lg p-2.5 text-xs text-[#F2EFE9] focus:border-[#E8A23B] focus:outline-none placeholder-[#5C6270]"
+            placeholder="Ask AI about your code..."
+            className="w-full bg-[var(--pc-surface-code)] border border-[var(--pc-border)] rounded-lg p-2.5 text-xs text-[var(--pc-text)] focus:border-[var(--pc-amber)] focus:outline-none placeholder-[var(--pc-text-muted)]"
           />
-          <label className="flex items-center gap-2 text-xs text-[#9499A6]">
+          <label className="flex items-center gap-2 text-xs text-[var(--pc-text-secondary)]">
             <input
               type="checkbox"
               checked={includeCode}
               onChange={(e) => setIncludeCode(e.target.checked)}
-              className="rounded border-white/20 accent-[#E8A23B]"
+              className="rounded border-[var(--pc-border)] accent-[var(--pc-amber)]"
             />
             Attach current file
           </label>
           <button
             type="submit"
             disabled={loading || !question.trim()}
-            className="w-full py-2 rounded-lg bg-[#E8A23B] hover:bg-[#f0b152] disabled:bg-[#171A21] disabled:text-[#5C6270] text-[#090A0D] text-xs font-semibold transition-colors"
+            className="w-full py-2 rounded-lg bg-[var(--pc-amber)] hover:bg-[var(--pc-amber-hover)] disabled:bg-[var(--pc-surface-2)] disabled:text-[var(--pc-text-muted)] text-[var(--pc-amber-ink)] text-xs font-semibold transition-colors"
           >
-            {loading ? 'Thinking...' : 'Ask Gemini'}
+            {loading ? 'Thinking...' : 'Ask AI'}
           </button>
 
           {askAnswer && (
-            <pre className="bg-[#07080B] border border-white/[0.08] rounded-lg p-3 text-xs text-[#D6D3CC] whitespace-pre-wrap max-h-60 overflow-y-auto leading-relaxed">
+            <pre className="bg-[var(--pc-surface-code)] border border-[var(--pc-border)] rounded-lg p-3 text-xs text-[var(--pc-text)] whitespace-pre-wrap max-h-60 overflow-y-auto leading-relaxed">
               {askAnswer}
             </pre>
           )}

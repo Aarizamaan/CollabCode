@@ -23,10 +23,10 @@ export function HoverBorderGradient({
         aria-hidden="true"
         animate={{ rotate: 360 }}
         transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
-        className="absolute inset-[-150%] bg-[conic-gradient(from_0deg,transparent_0deg,#E8A23B_60deg,transparent_120deg,#34D399_220deg,transparent_300deg)] opacity-75 group-hover:opacity-100 transition-opacity"
+        className="absolute inset-[-150%] bg-[conic-gradient(from_0deg,transparent_0deg,var(--pc-amber)_60deg,transparent_120deg,var(--pc-sage)_220deg,transparent_300deg)] opacity-75 group-hover:opacity-100 transition-opacity"
       />
       <span
-        className={`relative z-10 inline-flex items-center gap-2 rounded-full bg-[#0D0F14] px-4 py-1.5 text-xs font-medium text-[#F4F1EA] ${className}`}
+        className={`relative z-10 inline-flex items-center gap-2 rounded-full bg-[var(--pc-surface-1)] px-4 py-1.5 text-xs font-medium text-[var(--pc-text)] ${className}`}
       >
         {children}
       </span>

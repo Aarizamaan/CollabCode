@@ -1,4 +1,3 @@
-
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
@@ -11,10 +10,10 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#090A0D]">
+      <div className="min-h-screen flex items-center justify-center bg-[var(--pc-bg)]">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-7 h-7 border-2 border-[#E8A23B] border-t-transparent rounded-full animate-spin" />
-          <p className="text-[#9499A6] font-mono-code text-xs">Loading...</p>
+          <div className="w-7 h-7 border-2 border-[var(--pc-amber)] border-t-transparent rounded-full animate-spin" />
+          <p className="text-[var(--pc-text-secondary)] font-mono-code text-xs">Loading...</p>
         </div>
       </div>
     );

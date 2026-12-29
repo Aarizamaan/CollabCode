@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowRight,
   CheckCircle2,
@@ -14,6 +14,7 @@ import {
 import { useAuth } from '../hooks/useAuth';
 import { LANGUAGE_CONFIG } from '../types';
 import { PlaitLogo } from '../components/PlaitLogo';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { DotMatrixShader } from '../components/aceternity/DotMatrixShader';
 import { Spotlight } from '../components/aceternity/Spotlight';
 import { BackgroundBeams } from '../components/aceternity/BackgroundBeams';
@@ -22,6 +23,16 @@ import { FlipWords } from '../components/aceternity/FlipWords';
 import { AnimatedTooltip } from '../components/aceternity/AnimatedTooltip';
 import { TracingBeam } from '../components/aceternity/TracingBeam';
 import { BentoFeatureGrid } from '../components/aceternity/BentoFeatureGrid';
+import { MacbookScrollStage } from '../components/aceternity/MacbookScrollStage';
+import { GridBoxesBackground } from '../components/aceternity/GridBoxesBackground';
+import { WavyBackground } from '../components/aceternity/WavyBackground';
+import { LiquidGlass } from '../components/aceternity/LiquidGlass';
+import {
+  ClosedLoopVerifyVisual,
+  CopyPasteVsRoomVisual,
+  DiffAndSnapshotVisual,
+  MultiplayerCursorsVisual,
+} from '../components/aceternity/StoryVisuals';
 import { SiteFooter } from '../components/aceternity/SiteFooter';
 
 type DemoStage = 'edit' | 'error' | 'verified' | 'applied';
@@ -129,7 +140,7 @@ const COLLABORATOR_PEERS = [
   { id: 1, name: 'Aariz', role: 'Room Host', color: '#E8A23B', initials: 'AA' },
   { id: 2, name: 'Maya', role: 'Pair Engineer', color: '#60A5FA', initials: 'MK' },
   { id: 3, name: 'Elena', role: 'Reviewer', color: '#34D399', initials: 'ER' },
-  { id: 4, name: 'Debug AI', role: 'Fix Verifier', color: '#F4F1EA', initials: 'AI' },
+  { id: 4, name: 'Debug AI', role: 'Fix Verifier', color: '#ECEAE4', initials: 'AI' },
 ];
 
 const STORY_CHAPTERS = [
@@ -137,31 +148,73 @@ const STORY_CHAPTERS = [
     step: '01',
     eyebrow: 'End the copy-paste tax',
     title: 'Stop copying broken snippets into blind chatbots.',
-    body: 'Normally when pair programming hits a wall, someone screenshots an error, pastes half a file into a chat window, and prays the suggested fix actually compiles. PlaitCode brings execution and debugging straight inside your live shared room.',
+    body: 'Normally when pair programming hits a wall, someone pastes half a file into a separate chat window and hopes the reply compiles. PlaitCode brings execution and debugging straight inside your shared room.',
     callout: 'Your AI sees the exact compiler failure—not a vague summary.',
+    Visual: CopyPasteVsRoomVisual,
   },
   {
     step: '02',
     eyebrow: 'Multiplayer without friction',
     title: 'Code side-by-side with live named cursors and line authorship.',
-    body: 'Invite teammates with one 8-character code or link. Every keystroke merges smoothly without stepping on each other, while colored gutter markers make it obvious who wrote which block—even after reloads.',
-    callout: 'Plus built-in room chat so discussion never leaves your code.',
+    body: 'Invite teammates with one 8-character code or link. Every keystroke merges smoothly without stepping on anyone, while gutter markers show who wrote each block.',
+    callout: 'Built-in room chat keeps every conversation beside your code.',
+    Visual: MultiplayerCursorsVisual,
   },
   {
     step: '03',
     eyebrow: 'Closed-loop verification',
     title: 'An AI debugger that runs its own patch before you see it.',
-    body: 'When you ask for a fix, the agent runs your broken code, reads the real stderr, proposes a candidate fix, and runs it again—retrying up to 3 times if anything still fails. Every suggestion is clearly marked Verified or Best Attempt.',
-    callout: 'Zero hallucinated imports. Zero broken syntax.',
+    body: 'When you trigger Debug, the agent runs your code, reads real errors, proposes a candidate fix, and tests it again—iterating up to 3 times until it executes cleanly.',
+    callout: 'Every proposal is clearly marked Verified or Best Attempt.',
+    Visual: ClosedLoopVerifyVisual,
   },
   {
     step: '04',
     eyebrow: 'Human consent first',
-    title: 'Review the diff, keep concurrent edits, and roll back anytime.',
-    body: 'The AI never alters shared code silently. Compare Original vs Fix side-by-side, receive a warning if teammates typed while it ran, and click Approve to apply only the changed region—with instant host controls and snapshots ready if you want to rewind.',
-    callout: 'Built for pair programming, live interviews, and team walkthroughs.',
+    title: 'Review the diff, preserve concurrent edits, and roll back anytime.',
+    body: 'Nothing touches shared code silently. Compare Original vs Fix side-by-side, click Approve to apply only the changed region, or restore any saved checkpoint for the whole room.',
+    callout: 'Host-only locks make technical interviews and demos effortless.',
+    Visual: DiffAndSnapshotVisual,
   },
 ];
+
+function LayeredDeck({
+  id,
+  zClass,
+  bgClass,
+  children,
+}: {
+  id?: string;
+  zClass: string;
+  bgClass: string;
+  children: ReactNode;
+}) {
+  const deckRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: deckRef,
+    offset: ['start end', 'start 22%'],
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], [54, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [0.965, 1]);
+  const radius = useTransform(scrollYProgress, [0, 1], [44, 28]);
+
+  return (
+    <motion.section
+      ref={deckRef}
+      id={id}
+      style={{ y, scale, borderTopLeftRadius: radius, borderTopRightRadius: radius }}
+      className={`relative -mt-8 sm:-mt-12 ${zClass} ${bgClass} border-t border-[var(--pc-border-strong)] shadow-[var(--pc-deck-shadow)] overflow-hidden`}
+    >
+      {/* Top optical edge highlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-[var(--pc-amber)]/50 to-transparent z-30"
+      />
+      {children}
+    </motion.section>
+  );
+}
 
 export function LandingPage() {
   const { user } = useAuth();
@@ -183,31 +236,32 @@ export function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#07080B] text-[#F4F1EA] flex flex-col overflow-x-hidden">
-      {/* Floating Sticky Navbar */}
-      <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#07080B]/80 backdrop-blur-xl">
+    <div className="min-h-screen bg-[var(--pc-bg)] text-[var(--pc-text)] flex flex-col overflow-x-clip">
+      {/* Sticky Glass Header */}
+      <header className="sticky top-0 z-50 border-b border-[var(--pc-border)] bg-[var(--pc-bg)]/80 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <Link to="/" aria-label="PlaitCode Home">
             <PlaitLogo size="md" />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-8 text-xs font-medium text-[#9499A6]">
-            <a href="#features" className="hover:text-[#F4F1EA] transition-colors">
+          <nav className="hidden md:flex items-center gap-8 text-xs font-medium text-[var(--pc-text-secondary)]">
+            <a href="#features" className="hover:text-[var(--pc-text)] transition-colors">
               Features
             </a>
-            <a href="#story" className="hover:text-[#F4F1EA] transition-colors">
+            <a href="#workflow" className="hover:text-[var(--pc-text)] transition-colors">
               How It Works
             </a>
-            <a href="#languages" className="hover:text-[#F4F1EA] transition-colors">
+            <a href="#languages" className="hover:text-[var(--pc-text)] transition-colors">
               Languages
             </a>
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <ThemeToggle />
             {user ? (
               <Link
                 to="/dashboard"
-                className="px-4 py-2 rounded-xl bg-[#E8A23B] hover:bg-[#f0b152] text-[#090A0D] text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-[var(--pc-amber)] hover:bg-[var(--pc-amber-hover)] text-[var(--pc-amber-ink)] text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
               >
                 Open Workspace <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -215,13 +269,13 @@ export function LandingPage() {
               <>
                 <Link
                   to="/login"
-                  className="px-3.5 py-2 rounded-xl text-xs font-medium text-[#9499A6] hover:text-[#F4F1EA] transition-colors"
+                  className="px-3.5 py-2 rounded-xl text-xs font-medium text-[var(--pc-text-secondary)] hover:text-[var(--pc-text)] transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
-                  className="px-4 py-2 rounded-xl bg-[#E8A23B] hover:bg-[#f0b152] text-[#090A0D] text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-[var(--pc-amber)] hover:bg-[var(--pc-amber-hover)] text-[var(--pc-amber-ink)] text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
                 >
                   Get Started <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
@@ -231,11 +285,10 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section: Spotlight + Interactive Dot Matrix Shader + 3D Studio Preview */}
-      <section className="relative overflow-hidden border-b border-white/[0.08] pt-14 pb-20 sm:pt-20 sm:pb-28">
-        <Spotlight className="-top-40 left-0 md:left-48 md:-top-24" fill="#E8A23B" />
+      {/* LAYER 1: Hero Deck (Spotlight + Dot Matrix Shader + MacbookScroll Showcase + Liquid Glass) */}
+      <section className="relative z-10 overflow-hidden pt-12 pb-24 sm:pt-18 sm:pb-32 bg-[var(--pc-bg)]">
+        <Spotlight className="-top-40 left-0 md:left-48 md:-top-24" fill="var(--pc-amber)" />
 
-        {/* Aceternity WebGL Dot Matrix Shader Background */}
         <DotMatrixShader
           dotSize={2.4}
           totalSize={16}
@@ -246,8 +299,7 @@ export function LandingPage() {
           className="absolute inset-0 w-full h-full"
         />
 
-        {/* Depth vignette for headline contrast */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,#07080B_88%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_28%,var(--pc-bg)_90%)]" />
 
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-4xl mx-auto">
@@ -258,8 +310,8 @@ export function LandingPage() {
               className="flex justify-center mb-6"
             >
               <HoverBorderGradient>
-                <Sparkles className="w-3.5 h-3.5 text-[#E8A23B]" />
-                <span>Multiplayer Code Editor + Verified AI Debugging</span>
+                <Sparkles className="w-3.5 h-3.5 text-[var(--pc-amber)]" />
+                <span>Multiplayer Code Studio + Self-Verifying AI</span>
               </HoverBorderGradient>
             </motion.div>
 
@@ -267,12 +319,12 @@ export function LandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.06 }}
-              className="font-display text-4xl sm:text-6xl lg:text-[68px] font-bold tracking-[-0.035em] leading-[1.03] text-[#F4F1EA]"
+              className="font-display text-4xl sm:text-6xl lg:text-[68px] font-bold tracking-[-0.035em] leading-[1.03] text-[var(--pc-text)]"
             >
               Code together and{' '}
               <FlipWords
                 words={['verify', 'debug', 'compile', 'ship']}
-                className="font-editorial italic font-normal text-[#E8A23B] text-5xl sm:text-7xl lg:text-[78px]"
+                className="font-editorial italic font-normal text-[var(--pc-amber)] text-5xl sm:text-7xl lg:text-[78px]"
               />
               <br />
               every fix before it lands.
@@ -282,12 +334,11 @@ export function LandingPage() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.14 }}
-              className="text-base sm:text-lg text-[#9499A6] mt-6 max-w-2xl mx-auto leading-relaxed"
+              className="text-base sm:text-lg text-[var(--pc-text-secondary)] mt-6 max-w-2xl mx-auto leading-relaxed"
             >
               Share one room with live cursors, execute across 14 languages right in your browser, and let an AI partner test its fix against the real compiler before asking you to approve.
             </motion.p>
 
-            {/* Primary CTA + Animated Collaborator Avatar Stack */}
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -297,42 +348,46 @@ export function LandingPage() {
               <div className="flex items-center gap-3">
                 <Link
                   to={user ? '/dashboard' : '/register'}
-                  className="group/btn relative px-6 py-3 rounded-xl bg-[#E8A23B] hover:bg-[#f0b152] text-[#090A0D] font-semibold text-sm inline-flex items-center gap-2 transition-all shadow-[0_14px_40px_-10px_rgba(232,162,59,0.55)]"
+                  className="group/btn relative px-6 py-3 rounded-xl bg-[var(--pc-amber)] hover:bg-[var(--pc-amber-hover)] text-[var(--pc-amber-ink)] font-semibold text-sm inline-flex items-center gap-2 transition-all shadow-[0_14px_40px_-10px_rgba(232,162,59,0.45)]"
                 >
                   {user ? 'Launch Workspace' : 'Create Free Room'}
                   <ArrowRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-0.5" />
                 </Link>
                 <a
                   href="#features"
-                  className="px-5 py-3 rounded-xl bg-[#111318]/90 border border-white/[0.12] hover:border-white/[0.25] text-sm font-medium text-[#F4F1EA] backdrop-blur transition-colors"
+                  className="px-5 py-3 rounded-xl bg-[var(--pc-surface-1)] border border-[var(--pc-border-strong)] hover:border-[var(--pc-amber)]/50 text-sm font-medium text-[var(--pc-text)] transition-colors"
                 >
                   Explore Features
                 </a>
               </div>
 
-              <div className="flex items-center gap-4 sm:pl-4 sm:border-l sm:border-white/[0.1]">
+              <div className="flex items-center gap-4 sm:pl-4 sm:border-l sm:border-[var(--pc-border)]">
                 <AnimatedTooltip items={COLLABORATOR_PEERS} />
-                <span className="text-xs text-[#7D8494]">Hover avatars</span>
+                <span className="text-xs text-[var(--pc-text-muted)]">Hover avatars</span>
               </div>
             </motion.div>
+
+            {/* Liquid Glass Interactive Pill */}
+            <div className="mt-8 flex justify-center">
+              <LiquidGlass className="rounded-full px-4 py-1.5 border border-white/20">
+                <div className="flex items-center gap-2.5 text-[11px] font-mono-code text-[var(--pc-text)]">
+                  <span className="w-2 h-2 rounded-full bg-[var(--pc-sage)] animate-pulse" />
+                  <span>Scroll to unfold studio &amp; glide between layers</span>
+                </div>
+              </LiquidGlass>
+            </div>
           </div>
 
-          {/* Interactive ContainerScroll-Inspired Studio Showcase */}
-          <motion.div
-            initial={{ opacity: 0, y: 28, rotateX: 8 }}
-            animate={{ opacity: 1, y: 0, rotateX: 0 }}
-            transition={{ duration: 0.75, delay: 0.28, ease: 'easeOut' }}
-            style={{ perspective: '1200px' }}
-            className="mt-14 max-w-4xl mx-auto"
-          >
-            <div className="rounded-2xl border border-white/[0.12] bg-[#0B0D12]/95 backdrop-blur-xl shadow-[0_32px_100px_-24px_rgba(0,0,0,0.95),0_0_0_1px_rgba(255,255,255,0.04)_inset] overflow-hidden">
+          {/* Aceternity MacBook Scroll Display wrapping Interactive Live Studio */}
+          <div className="mt-10">
+            <MacbookScrollStage title="interview-room · main.cpp">
               {/* Studio Window Header */}
               <div className="px-4 sm:px-5 py-3 bg-[#12151C] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#F25F5C]/70" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#E8A23B]/70" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#34D399]/70" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#F25F5C]/80" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#E8A23B]/80" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#34D399]/80" />
                   </div>
                   <span className="font-mono-code text-xs text-[#9499A6]">
                     interview-room · main.cpp
@@ -397,7 +452,7 @@ export function LandingPage() {
               </div>
 
               {/* Split Code + Telemetry Output Preview */}
-              <div className="grid grid-cols-1 md:grid-cols-12">
+              <div className="grid grid-cols-1 md:grid-cols-12 text-left">
                 <div className="md:col-span-7 p-4 sm:p-5 bg-[#07080B] font-mono-code text-xs leading-6 space-y-1 border-b md:border-b-0 md:border-r border-white/[0.08]">
                   {demo.lines.map((line) => (
                     <div
@@ -471,121 +526,141 @@ export function LandingPage() {
                   )}
                 </div>
               </div>
+            </MacbookScrollStage>
+          </div>
+        </div>
+      </section>
+
+      {/* LAYER 2: Features Deck (Interactive Background Boxes + 3D Cards + Dot Shader + Liquid Glass) */}
+      <LayeredDeck id="features" zClass="z-20" bgClass="bg-[var(--pc-bg-elevated)]">
+        <GridBoxesBackground />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div className="max-w-2xl">
+              <span className="font-mono-code text-xs uppercase tracking-[0.18em] text-[var(--pc-amber)]">
+                Workspace Capabilities
+              </span>
+              <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] mt-2 text-[var(--pc-text)]">
+                Everything one room needs to write, run, and ship cleanly.
+              </h2>
             </div>
-          </motion.div>
+
+            <LiquidGlass className="rounded-2xl px-4 py-3 border border-[var(--pc-border-strong)] self-start md:self-auto">
+              <p className="text-xs text-[var(--pc-text)] max-w-xs leading-relaxed">
+                Move across cards below to tilt in 3D, trigger dot-matrix shaders, and toggle live permissions.
+              </p>
+            </LiquidGlass>
+          </div>
+
+          <BentoFeatureGrid />
         </div>
-      </section>
+      </LayeredDeck>
 
-      {/* Feature Section Block (Aceternity Bento + CanvasReveal Dot Shaders) */}
-      <section id="features" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 w-full">
-        <div className="max-w-2xl mb-12">
-          <span className="font-mono-code text-xs uppercase tracking-[0.18em] text-[#E8A23B]">
-            Features
-          </span>
-          <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] mt-2">
-            Everything one room needs to write, run, and ship cleanly.
-          </h2>
-          <p className="text-sm sm:text-base text-[#9499A6] mt-3 leading-relaxed">
-            Hover the interactive showcase cards below to reveal the shader lattice, toggle live host permissions, and inspect how PlaitCode keeps teams aligned.
-          </p>
-        </div>
+      {/* LAYER 3: Kinetic Workflow Narrative Deck (Aceternity WavyBackground + TracingBeam + Motion Visuals) */}
+      <LayeredDeck id="workflow" zClass="z-30" bgClass="bg-[var(--pc-bg)]">
+        <WavyBackground waveOpacity={0.28} />
 
-        <BentoFeatureGrid />
-      </section>
-
-      {/* Visual Storytelling Section (Aceternity TracingBeam) */}
-      <section id="story" className="border-t border-white/[0.08] bg-[#090B0F] py-20 lg:py-28">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-14">
-            <span className="font-mono-code text-xs uppercase tracking-[0.18em] text-[#34D399]">
-              Visual Storytelling
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+          <div className="max-w-3xl mb-14">
+            <span className="font-mono-code text-xs uppercase tracking-[0.18em] text-[var(--pc-sage)]">
+              The Workflow
             </span>
-            <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] mt-2">
+            <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] mt-2 text-[var(--pc-text)]">
               Why blind AI chats break down—and how PlaitCode closes the loop.
             </h2>
           </div>
 
           <TracingBeam>
-            <div className="space-y-12">
-              {STORY_CHAPTERS.map((chap) => (
-                <motion.article
-                  key={chap.step}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-60px' }}
-                  transition={{ duration: 0.45 }}
-                  className="pc-panel rounded-2xl p-6 sm:p-8"
-                >
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="font-mono-code text-xs px-2.5 py-0.5 rounded-full bg-[#E8A23B]/15 text-[#E8A23B] border border-[#E8A23B]/25">
-                      {chap.step}
-                    </span>
-                    <span className="font-mono-code text-xs uppercase tracking-wider text-[#7D8494]">
-                      {chap.eyebrow}
-                    </span>
-                  </div>
-                  <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#F4F1EA]">
-                    {chap.title}
-                  </h3>
-                  <p className="text-sm sm:text-base text-[#9499A6] mt-3 leading-relaxed">
-                    {chap.body}
-                  </p>
-                  <div className="mt-5 pt-4 border-t border-white/[0.07] font-mono-code text-xs text-[#34D399]">
-                    → {chap.callout}
-                  </div>
-                </motion.article>
-              ))}
+            <div className="space-y-10">
+              {STORY_CHAPTERS.map((chap) => {
+                const VisualComponent = chap.Visual;
+                return (
+                  <motion.article
+                    key={chap.step}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-60px' }}
+                    transition={{ duration: 0.45 }}
+                    className="pc-panel rounded-2xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center backdrop-blur-md"
+                  >
+                    <div className="lg:col-span-6 space-y-3">
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono-code text-xs px-2.5 py-0.5 rounded-full bg-[var(--pc-amber)]/15 text-[var(--pc-amber)] border border-[var(--pc-amber)]/30">
+                          {chap.step}
+                        </span>
+                        <span className="font-mono-code text-xs uppercase tracking-wider text-[var(--pc-text-muted)]">
+                          {chap.eyebrow}
+                        </span>
+                      </div>
+                      <h3 className="font-display text-xl sm:text-2xl font-semibold text-[var(--pc-text)]">
+                        {chap.title}
+                      </h3>
+                      <p className="text-sm text-[var(--pc-text-secondary)] leading-relaxed">
+                        {chap.body}
+                      </p>
+                      <div className="pt-2 font-mono-code text-xs text-[var(--pc-sage)]">
+                        → {chap.callout}
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-6">
+                      <VisualComponent />
+                    </div>
+                  </motion.article>
+                );
+              })}
             </div>
           </TracingBeam>
         </div>
-      </section>
+      </LayeredDeck>
 
-      {/* Supported Languages Matrix */}
-      <section id="languages" className="border-t border-white/[0.08] py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* LAYER 4: Languages + BackgroundBeams CTA + Watermark Footer */}
+      <LayeredDeck id="languages" zClass="z-40" bgClass="bg-[var(--pc-bg-elevated)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-4">
-              <span className="font-mono-code text-xs uppercase tracking-[0.18em] text-[#E8A23B]">
+              <span className="font-mono-code text-xs uppercase tracking-[0.18em] text-[var(--pc-amber)]">
                 Languages
               </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] mt-2">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] mt-2 text-[var(--pc-text)]">
                 20 languages ready. 14 runnable live.
               </h2>
-              <p className="text-sm text-[#9499A6] mt-3 leading-relaxed">
-                Switch languages anytime inside your room—syntax highlighting, custom input, and AI verification adapt automatically for everyone.
+              <p className="text-sm text-[var(--pc-text-secondary)] mt-3 leading-relaxed">
+                Switch languages anytime inside your room—highlighting, custom input, and AI verification update together for every member.
               </p>
             </div>
 
             <div className="lg:col-span-8 space-y-5">
               <div>
-                <div className="font-mono-code text-[11px] uppercase tracking-wider text-[#7D8494] mb-2.5">
+                <div className="font-mono-code text-[11px] uppercase tracking-wider text-[var(--pc-text-muted)] mb-2.5">
                   Run &amp; AI-Verify ({runnableLanguages.length})
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {runnableLanguages.map(([key, cfg]) => (
                     <span
                       key={key}
-                      className="px-3 py-1.5 rounded-lg bg-[#111318] border border-white/[0.08] text-xs font-mono-code text-[#F4F1EA] inline-flex items-center gap-2"
+                      className="px-3 py-1.5 rounded-lg bg-[var(--pc-surface-1)] border border-[var(--pc-border)] text-xs font-mono-code text-[var(--pc-text)] inline-flex items-center gap-2"
                     >
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#34D399]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--pc-sage)]" />
                       {cfg.label}
-                      <span className="text-[#5C6270]">.{cfg.extension}</span>
+                      <span className="text-[var(--pc-text-muted)]">.{cfg.extension}</span>
                     </span>
                   ))}
                 </div>
               </div>
 
               <div>
-                <div className="font-mono-code text-[11px] uppercase tracking-wider text-[#7D8494] mb-2.5">
+                <div className="font-mono-code text-[11px] uppercase tracking-wider text-[var(--pc-text-muted)] mb-2.5">
                   Collaborative Editing &amp; Highlighting ({editorLanguages.length})
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {editorLanguages.map(([key, cfg]) => (
                     <span
                       key={key}
-                      className="px-3 py-1.5 rounded-lg bg-[#0B0D12] border border-white/[0.06] text-xs font-mono-code text-[#9499A6]"
+                      className="px-3 py-1.5 rounded-lg bg-[var(--pc-bg)] border border-[var(--pc-border)] text-xs font-mono-code text-[var(--pc-text-secondary)]"
                     >
-                      {cfg.label} <span className="text-[#5C6270]">.{cfg.extension}</span>
+                      {cfg.label} <span className="text-[var(--pc-text-muted)]">.{cfg.extension}</span>
                     </span>
                   ))}
                 </div>
@@ -593,40 +668,39 @@ export function LandingPage() {
             </div>
           </div>
         </div>
-      </section>
 
-      {/* Final Call-To-Action with Aceternity BackgroundBeams */}
-      <section className="relative overflow-hidden border-t border-white/[0.08] py-24 sm:py-32">
-        <BackgroundBeams />
-        <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-6">
-          <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#F4F1EA]">
-            Ready to debug in the{' '}
-            <span className="font-editorial italic font-normal text-[#E8A23B]">same</span> room?
-          </h2>
-          <p className="text-sm sm:text-base text-[#9499A6] max-w-xl mx-auto leading-relaxed">
-            Create a room in seconds, share the link with your team, and ship fixes you have actually seen pass.
-          </p>
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              to={user ? '/dashboard' : '/register'}
-              className="px-6 py-3 rounded-xl bg-[#E8A23B] hover:bg-[#f0b152] text-[#090A0D] font-semibold text-sm inline-flex items-center gap-2 transition-colors shadow-[0_14px_40px_-10px_rgba(232,162,59,0.55)]"
-            >
-              {user ? 'Go to Workspace' : 'Start Coding Free'}
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            {!user && (
+        <div className="relative overflow-hidden border-t border-[var(--pc-border)] py-24 sm:py-28">
+          <BackgroundBeams />
+          <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-6">
+            <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[var(--pc-text)]">
+              Ready to debug in the{' '}
+              <span className="font-editorial italic font-normal text-[var(--pc-amber)]">same</span> room?
+            </h2>
+            <p className="text-sm sm:text-base text-[var(--pc-text-secondary)] max-w-xl mx-auto leading-relaxed">
+              Create a room in seconds, share the link with your team, and ship fixes you have actually seen pass.
+            </p>
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <Link
-                to="/login"
-                className="px-6 py-3 rounded-xl bg-[#111318] border border-white/[0.12] hover:border-white/[0.24] text-sm font-medium text-[#F4F1EA] transition-colors"
+                to={user ? '/dashboard' : '/register'}
+                className="px-6 py-3 rounded-xl bg-[var(--pc-amber)] hover:bg-[var(--pc-amber-hover)] text-[var(--pc-amber-ink)] font-semibold text-sm inline-flex items-center gap-2 transition-colors shadow-[0_14px_40px_-10px_rgba(232,162,59,0.45)]"
               >
-                Sign In
+                {user ? 'Go to Workspace' : 'Start Coding Free'}
+                <ArrowRight className="w-4 h-4" />
               </Link>
-            )}
+              {!user && (
+                <Link
+                  to="/login"
+                  className="px-6 py-3 rounded-xl bg-[var(--pc-surface-1)] border border-[var(--pc-border-strong)] hover:border-[var(--pc-amber)]/50 text-sm font-medium text-[var(--pc-text)] transition-colors"
+                >
+                  Sign In
+                </Link>
+              )}
+            </div>
           </div>
         </div>
-      </section>
 
-      <SiteFooter isAuthenticated={Boolean(user)} />
+        <SiteFooter isAuthenticated={Boolean(user)} />
+      </LayeredDeck>
     </div>
   );
 }

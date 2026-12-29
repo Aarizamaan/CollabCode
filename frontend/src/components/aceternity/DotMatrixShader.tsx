@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useTheme } from '../../contexts/themeContextDef';
 
 interface DotMatrixShaderProps {
   colors?: Array<[number, number, number]>;
+  lightColors?: Array<[number, number, number]>;
   dotSize?: number;
   totalSize?: number;
   speed?: number;
@@ -12,10 +14,16 @@ interface DotMatrixShaderProps {
   className?: string;
 }
 
-const DEFAULT_COLORS: Array<[number, number, number]> = [
+const DEFAULT_DARK_COLORS: Array<[number, number, number]> = [
   [232, 162, 59],
   [244, 241, 234],
   [52, 211, 153],
+];
+
+const DEFAULT_LIGHT_COLORS: Array<[number, number, number]> = [
+  [201, 122, 16],
+  [18, 19, 24],
+  [5, 150, 105],
 ];
 
 const VERTEX_SHADER = `
@@ -99,7 +107,8 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string) 
 }
 
 export function DotMatrixShader({
-  colors = DEFAULT_COLORS,
+  colors = DEFAULT_DARK_COLORS,
+  lightColors = DEFAULT_LIGHT_COLORS,
   dotSize = 2.6,
   totalSize = 14,
   speed = 1.0,
@@ -110,6 +119,7 @@ export function DotMatrixShader({
 }: DotMatrixShaderProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const mouseRef = useRef({ x: 0, y: 0, active: false });
+  const { theme } = useTheme();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -154,9 +164,10 @@ export function DotMatrixShader({
     const uC1 = gl.getUniformLocation(program, 'u_color_1');
     const uC2 = gl.getUniformLocation(program, 'u_color_2');
 
-    const c0 = colors[0] ?? DEFAULT_COLORS[0];
-    const c1 = colors[1] ?? c0;
-    const c2 = colors[2] ?? c1;
+    const activePalette = theme === 'light' ? lightColors : colors;
+    const c0 = activePalette[0] ?? DEFAULT_DARK_COLORS[0];
+    const c1 = activePalette[1] ?? c0;
+    const c2 = activePalette[2] ?? c1;
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -190,7 +201,7 @@ export function DotMatrixShader({
       gl.uniform1f(uTime, elapsed);
       gl.uniform1f(uTotal, totalSize * dpr);
       gl.uniform1f(uDot, dotSize * dpr);
-      gl.uniform1f(uOpacity, maxOpacity);
+      gl.uniform1f(uOpacity, theme === 'light' ? maxOpacity * 0.72 : maxOpacity);
       gl.uniform1f(uCenterFade, centerFade ? 1.0 : 0.0);
       gl.uniform2f(uMouse, mouseRef.current.x * dpr, mouseRef.current.y * dpr);
       gl.uniform1f(uMouseActive, mouseReactive && mouseRef.current.active ? 1.0 : 0.0);
@@ -215,7 +226,7 @@ export function DotMatrixShader({
       gl.deleteShader(fs);
       gl.deleteBuffer(buffer);
     };
-  }, [colors, dotSize, totalSize, speed, maxOpacity, centerFade, mouseReactive]);
+  }, [colors, lightColors, theme, dotSize, totalSize, speed, maxOpacity, centerFade, mouseReactive]);
 
   return (
     <canvas
@@ -259,7 +270,7 @@ export function CanvasRevealCard({
     <div
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={`group/canvas relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0D0F14] transition-colors duration-300 hover:border-white/[0.18] ${className}`}
+      className={`group/canvas relative overflow-hidden rounded-2xl pc-panel transition-colors duration-300 hover:border-[var(--pc-border-strong)] ${className}`}
     >
       <AnimatePresence>
         {hovered && (
@@ -275,12 +286,12 @@ export function CanvasRevealCard({
               dotSize={2.4}
               totalSize={12}
               speed={1.3}
-              maxOpacity={0.55}
+              maxOpacity={0.5}
               centerFade={false}
               mouseReactive={false}
               className="w-full h-full"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0D0F14] via-[#0D0F14]/70 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[var(--pc-surface-1)] via-[var(--pc-surface-1)]/75 to-transparent" />
           </motion.div>
         )}
       </AnimatePresence>

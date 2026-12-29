@@ -43,16 +43,16 @@ export function AnimatedTooltip({ items }: { items: TooltipPerson[] }) {
                 }}
                 exit={{ opacity: 0, y: 10, scale: 0.85 }}
                 style={{ translateX, rotate }}
-                className="pointer-events-none absolute -top-14 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center justify-center rounded-lg bg-[#14171F] border border-white/[0.15] px-3 py-1.5 shadow-xl whitespace-nowrap"
+                className="pointer-events-none absolute -top-14 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center justify-center rounded-lg bg-[var(--pc-surface-1)] border border-[var(--pc-border-strong)] px-3 py-1.5 shadow-xl whitespace-nowrap"
               >
-                <span className="text-xs font-semibold text-[#F4F1EA]">{item.name}</span>
-                <span className="text-[10px] font-mono-code text-[#9499A6]">{item.role}</span>
+                <span className="text-xs font-semibold text-[var(--pc-text)]">{item.name}</span>
+                <span className="text-[10px] font-mono-code text-[var(--pc-text-secondary)]">{item.role}</span>
               </motion.div>
             )}
           </AnimatePresence>
 
           <div
-            className="relative h-9 w-9 rounded-full border-2 border-[#090A0D] flex items-center justify-center text-xs font-bold text-[#090A0D] transition-transform duration-200 group-hover:scale-110 group-hover:z-30 cursor-default shadow-md"
+            className="relative h-9 w-9 rounded-full border-2 border-[var(--pc-bg)] flex items-center justify-center text-xs font-bold text-[#090A0D] transition-transform duration-200 group-hover:scale-110 group-hover:z-30 cursor-default shadow-md"
             style={{ backgroundColor: item.color }}
           >
             {item.initials}

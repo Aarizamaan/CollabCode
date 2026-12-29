@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { PlaitLogo } from '../components/PlaitLogo';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { BackgroundBeams } from '../components/aceternity/BackgroundBeams';
 import { DotMatrixShader } from '../components/aceternity/DotMatrixShader';
 import { BottomGradient, GlowingInputContainer } from '../components/aceternity/AuthGlowPrimitives';
@@ -64,14 +65,14 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#07080B] text-[#F4F1EA] grid grid-cols-1 lg:grid-cols-12 relative overflow-hidden">
+    <div className="min-h-screen bg-[var(--pc-bg)] text-[var(--pc-text)] grid grid-cols-1 lg:grid-cols-12 relative overflow-hidden">
       {/* Left Visual Storytelling Column */}
-      <div className="hidden lg:flex lg:col-span-6 relative overflow-hidden border-r border-white/[0.08] p-12 flex-col justify-between">
+      <div className="hidden lg:flex lg:col-span-6 relative overflow-hidden border-r border-[var(--pc-border)] p-12 flex-col justify-between bg-[var(--pc-bg-elevated)]">
         <DotMatrixShader
           dotSize={2.4}
           totalSize={16}
           speed={0.85}
-          maxOpacity={0.5}
+          maxOpacity={0.48}
           colors={[
             [52, 211, 153],
             [232, 162, 59],
@@ -80,32 +81,35 @@ export function RegisterPage() {
           centerFade
           className="absolute inset-0 w-full h-full"
         />
-        <BackgroundBeams className="opacity-70" />
+        <BackgroundBeams className="opacity-65" />
 
         <div className="relative z-10 flex items-center justify-between">
           <Link to="/">
             <PlaitLogo size="md" subtitle="Collaborative Code Studio" />
           </Link>
-          <Link
-            to="/"
-            className="text-xs font-mono-code text-[#9499A6] hover:text-[#F4F1EA] inline-flex items-center gap-1.5 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Overview
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              to="/"
+              className="text-xs font-mono-code text-[var(--pc-text-secondary)] hover:text-[var(--pc-text)] inline-flex items-center gap-1.5 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Overview
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
 
         <div className="relative z-10 max-w-md space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#111318]/90 border border-white/[0.1] text-[11px] font-mono-code text-[#34D399]">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--pc-surface-1)] border border-[var(--pc-border)] text-[11px] font-mono-code text-[var(--pc-sage)]">
             <Sparkles className="w-3.5 h-3.5" /> Start in under 30 seconds
           </div>
 
           <h2 className="font-display text-4xl font-bold tracking-[-0.03em] leading-[1.08]">
             Create a room in{' '}
-            <span className="font-editorial italic font-normal text-[#34D399]">seconds.</span>
+            <span className="font-editorial italic font-normal text-[var(--pc-sage)]">seconds.</span>
             <br />
             Debug in the open.
           </h2>
-          <p className="text-sm text-[#9499A6] leading-relaxed">
+          <p className="text-sm text-[var(--pc-text-secondary)] leading-relaxed">
             Share an 8-character invite code for pair programming, technical interviews, or live debugging sessions with version snapshots.
           </p>
 
@@ -115,15 +119,15 @@ export function RegisterPage() {
               'Instant code runs across 14 languages with stdin',
               'AI fixes tested before you click Approve',
             ].map((item) => (
-              <div key={item} className="flex items-center gap-2.5 text-xs text-[#D6D3CC]">
-                <CheckCircle2 className="w-4 h-4 text-[#34D399] shrink-0" />
+              <div key={item} className="flex items-center gap-2.5 text-xs text-[var(--pc-text)]">
+                <CheckCircle2 className="w-4 h-4 text-[var(--pc-sage)] shrink-0" />
                 <span>{item}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="relative z-10 font-mono-code text-[11px] text-[#5C6270]">
+        <div className="relative z-10 font-mono-code text-[11px] text-[var(--pc-text-muted)]">
           PLAITCODE STUDIO // FREE DEVELOPER WORKSPACE
         </div>
       </div>
@@ -135,31 +139,34 @@ export function RegisterPage() {
             <Link to="/">
               <PlaitLogo size="md" />
             </Link>
-            <Link
-              to="/"
-              className="text-xs font-mono-code text-[#9499A6] hover:text-[#F4F1EA] inline-flex items-center gap-1"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" /> Home
-            </Link>
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <Link
+                to="/"
+                className="text-xs font-mono-code text-[var(--pc-text-secondary)] hover:text-[var(--pc-text)] inline-flex items-center gap-1"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" /> Home
+              </Link>
+            </div>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.1] bg-[#0B0D12]/95 p-6 sm:p-8 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.06)]">
-            <h1 className="font-display text-2xl font-bold tracking-[-0.025em] text-[#F4F1EA]">
+          <div className="rounded-2xl pc-panel p-6 sm:p-8 shadow-xl">
+            <h1 className="font-display text-2xl font-bold tracking-[-0.025em] text-[var(--pc-text)]">
               Create your account
             </h1>
-            <p className="text-xs sm:text-sm text-[#9499A6] mt-1.5 mb-6">
+            <p className="text-xs sm:text-sm text-[var(--pc-text-secondary)] mt-1.5 mb-6">
               Set up your PlaitCode profile to start hosting live rooms.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (
-                <div className="bg-[#F25F5C]/10 border border-[#F25F5C]/30 text-[#FECACA] text-xs px-3.5 py-2.5 rounded-lg">
+                <div className="bg-[var(--pc-danger)]/10 border border-[var(--pc-danger)]/35 text-[var(--pc-danger-text)] text-xs px-3.5 py-2.5 rounded-lg">
                   {error}
                 </div>
               )}
 
               <div>
-                <label htmlFor="reg-username" className="block text-xs font-medium text-[#9499A6] mb-1.5">
+                <label htmlFor="reg-username" className="block text-xs font-medium text-[var(--pc-text-secondary)] mb-1.5">
                   Username
                 </label>
                 <GlowingInputContainer>
@@ -171,14 +178,14 @@ export function RegisterPage() {
                     required
                     minLength={3}
                     maxLength={50}
-                    className="w-full bg-[#090A0D] border border-white/[0.08] text-[#F4F1EA] rounded-[10px] px-3.5 py-2.5 text-sm focus:border-transparent focus:outline-none placeholder-[#5C6270]"
+                    className="w-full bg-[var(--pc-bg)] border border-[var(--pc-border)] text-[var(--pc-text)] rounded-[10px] px-3.5 py-2.5 text-sm focus:border-transparent focus:outline-none placeholder-[var(--pc-text-muted)]"
                     placeholder="Choose a username"
                   />
                 </GlowingInputContainer>
               </div>
 
               <div>
-                <label htmlFor="reg-email" className="block text-xs font-medium text-[#9499A6] mb-1.5">
+                <label htmlFor="reg-email" className="block text-xs font-medium text-[var(--pc-text-secondary)] mb-1.5">
                   Email Address
                 </label>
                 <GlowingInputContainer>
@@ -188,7 +195,7 @@ export function RegisterPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="w-full bg-[#090A0D] border border-white/[0.08] text-[#F4F1EA] rounded-[10px] px-3.5 py-2.5 text-sm focus:border-transparent focus:outline-none placeholder-[#5C6270]"
+                    className="w-full bg-[var(--pc-bg)] border border-[var(--pc-border)] text-[var(--pc-text)] rounded-[10px] px-3.5 py-2.5 text-sm focus:border-transparent focus:outline-none placeholder-[var(--pc-text-muted)]"
                     placeholder="you@example.com"
                   />
                 </GlowingInputContainer>
@@ -196,7 +203,7 @@ export function RegisterPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="reg-password" className="block text-xs font-medium text-[#9499A6] mb-1.5">
+                  <label htmlFor="reg-password" className="block text-xs font-medium text-[var(--pc-text-secondary)] mb-1.5">
                     Password
                   </label>
                   <GlowingInputContainer>
@@ -207,14 +214,14 @@ export function RegisterPage() {
                       onChange={(e) => setPassword(e.target.value)}
                       required
                       minLength={6}
-                      className="w-full bg-[#090A0D] border border-white/[0.08] text-[#F4F1EA] rounded-[10px] px-3.5 py-2.5 text-sm focus:border-transparent focus:outline-none placeholder-[#5C6270]"
+                      className="w-full bg-[var(--pc-bg)] border border-[var(--pc-border)] text-[var(--pc-text)] rounded-[10px] px-3.5 py-2.5 text-sm focus:border-transparent focus:outline-none placeholder-[var(--pc-text-muted)]"
                       placeholder="Min 6 chars"
                     />
                   </GlowingInputContainer>
                 </div>
 
                 <div>
-                  <label htmlFor="reg-confirm" className="block text-xs font-medium text-[#9499A6] mb-1.5">
+                  <label htmlFor="reg-confirm" className="block text-xs font-medium text-[var(--pc-text-secondary)] mb-1.5">
                     Confirm
                   </label>
                   <GlowingInputContainer>
@@ -224,7 +231,7 @@ export function RegisterPage() {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       required
-                      className="w-full bg-[#090A0D] border border-white/[0.08] text-[#F4F1EA] rounded-[10px] px-3.5 py-2.5 text-sm focus:border-transparent focus:outline-none placeholder-[#5C6270]"
+                      className="w-full bg-[var(--pc-bg)] border border-[var(--pc-border)] text-[var(--pc-text)] rounded-[10px] px-3.5 py-2.5 text-sm focus:border-transparent focus:outline-none placeholder-[var(--pc-text-muted)]"
                       placeholder="Repeat password"
                     />
                   </GlowingInputContainer>
@@ -234,21 +241,21 @@ export function RegisterPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="group/btn relative w-full h-11 rounded-xl bg-gradient-to-br from-[#1A1D25] to-[#111318] border border-white/[0.12] hover:border-[#34D399]/45 disabled:opacity-60 disabled:cursor-not-allowed text-[#F4F1EA] font-semibold text-sm transition-all inline-flex items-center justify-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                className="group/btn relative w-full h-11 rounded-xl bg-[var(--pc-surface-2)] border border-[var(--pc-border-strong)] hover:border-[var(--pc-sage)]/60 disabled:opacity-60 disabled:cursor-not-allowed text-[var(--pc-text)] font-semibold text-sm transition-all inline-flex items-center justify-center gap-2"
               >
                 {loading ? 'Creating account...' : 'Create Account'}
-                {!loading && <ArrowRight className="w-4 h-4 text-[#34D399]" />}
+                {!loading && <ArrowRight className="w-4 h-4 text-[var(--pc-sage)]" />}
                 <BottomGradient accent="emerald" />
               </button>
             </form>
 
-            <div className="my-5 h-px w-full bg-gradient-to-r from-transparent via-white/[0.12] to-transparent" />
+            <div className="my-5 h-px w-full bg-gradient-to-r from-transparent via-[var(--pc-border-strong)] to-transparent" />
 
             <GoogleSignInButton onCredential={handleGoogleCredential} text="signup_with" />
 
-            <p className="text-center text-xs text-[#7D8494] mt-5">
+            <p className="text-center text-xs text-[var(--pc-text-muted)] mt-5">
               Already have an account?{' '}
-              <Link to="/login" className="text-[#E8A23B] hover:text-[#f0b152] font-medium transition-colors">
+              <Link to="/login" className="text-[var(--pc-amber)] hover:text-[var(--pc-amber-hover)] font-medium transition-colors">
                 Sign in
               </Link>
             </p>

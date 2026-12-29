@@ -37,10 +37,10 @@ import {
 type SidebarTab = 'people' | 'output' | 'ai' | 'chat' | 'history';
 
 const STATUS_DOT: Record<string, { color: string; label: string }> = {
-  connected: { color: 'bg-[#34D399]', label: 'Synced' },
-  connecting: { color: 'bg-[#E8A23B] animate-pulse', label: 'Connecting' },
-  reconnecting: { color: 'bg-[#E8A23B] animate-pulse', label: 'Reconnecting' },
-  disconnected: { color: 'bg-[#F25F5C]', label: 'Disconnected' },
+  connected: { color: 'bg-[var(--pc-sage)]', label: 'Synced' },
+  connecting: { color: 'bg-[var(--pc-amber)] animate-pulse', label: 'Connecting' },
+  reconnecting: { color: 'bg-[var(--pc-amber)] animate-pulse', label: 'Reconnecting' },
+  disconnected: { color: 'bg-[var(--pc-danger)]', label: 'Disconnected' },
 };
 
 export function EditorPage() {
@@ -241,12 +241,12 @@ export function EditorPage() {
 
   if (loadingRoom && !error) {
     return (
-      <div className="min-h-screen bg-[#090A0D]">
+      <div className="min-h-screen bg-[var(--pc-bg)]">
         <Navbar backTo={{ label: 'Workspace', to: '/dashboard' }} />
         <div className="flex items-center justify-center h-[calc(100vh-56px)]">
           <div className="flex flex-col items-center gap-3">
-            <div className="w-7 h-7 border-2 border-[#E8A23B] border-t-transparent rounded-full animate-spin" />
-            <p className="text-[#9499A6] font-mono-code text-xs">Loading room {normalizedRoomCode}...</p>
+            <div className="w-7 h-7 border-2 border-[var(--pc-amber)] border-t-transparent rounded-full animate-spin" />
+            <p className="text-[var(--pc-text-secondary)] font-mono-code text-xs">Loading room {normalizedRoomCode}...</p>
           </div>
         </div>
       </div>
@@ -255,14 +255,14 @@ export function EditorPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#090A0D]">
+      <div className="min-h-screen bg-[var(--pc-bg)]">
         <Navbar backTo={{ label: 'Workspace', to: '/dashboard' }} />
         <div className="flex items-center justify-center h-[calc(100vh-56px)] px-4">
           <div className="pc-panel rounded-2xl p-6 max-w-md w-full text-center space-y-4">
-            <p className="text-sm text-[#FECACA]">{error}</p>
+            <p className="text-sm text-[var(--pc-danger-text)]">{error}</p>
             <button
               onClick={() => navigate('/dashboard')}
-              className="px-4 py-2 rounded-xl bg-[#E8A23B] text-[#090A0D] font-semibold text-xs hover:bg-[#f0b152] transition-colors"
+              className="px-4 py-2 rounded-xl bg-[var(--pc-amber)] text-[var(--pc-amber-ink)] font-semibold text-xs hover:bg-[var(--pc-amber-hover)] transition-colors"
             >
               Back to Workspace
             </button>
@@ -284,17 +284,17 @@ export function EditorPage() {
   ];
 
   return (
-    <div className="h-screen flex flex-col bg-[#090A0D] text-[#F2EFE9]">
+    <div className="h-screen flex flex-col bg-[var(--pc-bg)] text-[var(--pc-text)]">
       <Navbar
         backTo={{ label: 'Rooms', to: '/dashboard' }}
         centerSlot={
-          <div className="flex items-center gap-2.5 px-3 py-1 rounded-full bg-[#111318] border border-white/[0.08]">
+          <div className="flex items-center gap-2.5 px-3 py-1 rounded-full bg-[var(--pc-surface-1)] border border-[var(--pc-border)]">
             <span className={`w-2 h-2 rounded-full ${statusBadge.color}`} />
-            <span className="font-display text-xs font-medium text-[#F2EFE9] max-w-[180px] truncate">
+            <span className="font-display text-xs font-medium text-[var(--pc-text)] max-w-[180px] truncate">
               {room?.name}
             </span>
-            <span className="text-[#5C6270]">·</span>
-            <code className="font-mono-code text-[11px] text-[#E8A23B] tracking-wider">
+            <span className="text-[var(--pc-text-muted)]">·</span>
+            <code className="font-mono-code text-[11px] text-[var(--pc-amber)] tracking-wider">
               {normalizedRoomCode}
             </code>
           </div>
@@ -302,21 +302,19 @@ export function EditorPage() {
       />
 
       {notice && (
-        <div className="bg-[#18140C] border-b border-[#E8A23B]/25 px-4 py-1.5 text-xs font-mono-code text-[#F5C97B] text-center shrink-0">
+        <div className="bg-[var(--pc-amber)]/15 border-b border-[var(--pc-amber)]/30 px-4 py-1.5 text-xs font-mono-code text-[var(--pc-text)] text-center shrink-0">
           {notice}
         </div>
       )}
 
       <div className="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
-        {/* Main Code Surface */}
         <div className="flex-1 p-3 sm:p-3.5 flex flex-col min-w-0 min-h-0">
-          {/* Workbench Command Toolbar */}
           <div className="flex items-center justify-between mb-2.5 gap-2 flex-wrap">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 onClick={handleRunCode}
                 disabled={!LANGUAGE_CONFIG[language].runnable || running || !yText}
-                className="px-3 py-1.5 rounded-lg bg-[#34D399] hover:bg-[#4ade80] disabled:bg-[#171A21] disabled:text-[#5C6270] text-[#07150E] text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg bg-[var(--pc-sage)] hover:brightness-110 disabled:bg-[var(--pc-surface-2)] disabled:text-[var(--pc-text-muted)] text-[var(--pc-sage-ink)] text-xs font-semibold transition-all inline-flex items-center gap-1.5"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 <span>{running ? 'Running...' : 'Run'}</span>
@@ -327,7 +325,7 @@ export function EditorPage() {
                   setSidebarOpen(true);
                   setActiveTab('ai');
                 }}
-                className="px-3 py-1.5 rounded-lg bg-[#E8A23B] hover:bg-[#f0b152] text-[#090A0D] text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg bg-[var(--pc-amber)] hover:bg-[var(--pc-amber-hover)] text-[var(--pc-amber-ink)] text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>AI Debug</span>
@@ -338,7 +336,7 @@ export function EditorPage() {
                 disabled={!isHost && readOnly}
                 onChange={(e) => handleLanguageChange(e.target.value as SupportedLanguage)}
                 aria-label="Room language"
-                className="bg-[#111318] text-[#D6D3CC] font-mono-code text-xs px-2.5 py-1.5 rounded-lg border border-white/[0.1] focus:border-[#E8A23B] focus:outline-none transition-colors disabled:opacity-60"
+                className="bg-[var(--pc-surface-1)] text-[var(--pc-text)] font-mono-code text-xs px-2.5 py-1.5 rounded-lg border border-[var(--pc-border)] focus:border-[var(--pc-amber)] focus:outline-none transition-colors disabled:opacity-60"
               >
                 {Object.entries(LANGUAGE_CONFIG).map(([key, config]) => (
                   <option key={key} value={key}>
@@ -350,7 +348,7 @@ export function EditorPage() {
               <button
                 onClick={handleDownloadCode}
                 title={`Download .${LANGUAGE_CONFIG[language].extension}`}
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#111318] hover:bg-[#171A21] border border-white/[0.08] text-xs font-mono-code text-[#9499A6] hover:text-[#F2EFE9] transition-colors"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--pc-surface-1)] hover:bg-[var(--pc-surface-2)] border border-[var(--pc-border)] text-xs font-mono-code text-[var(--pc-text-secondary)] hover:text-[var(--pc-text)] transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>.{LANGUAGE_CONFIG[language].extension}</span>
@@ -358,20 +356,20 @@ export function EditorPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono-code text-[#7D8494]">
+              <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono-code text-[var(--pc-text-secondary)]">
                 <span className={`w-1.5 h-1.5 rounded-full ${statusBadge.color}`} />
                 {statusBadge.label}
               </span>
 
               <button
                 onClick={() => setSidebarOpen((v) => !v)}
-                className="text-xs px-2.5 py-1.5 rounded-lg bg-[#111318] hover:bg-[#171A21] text-[#D6D3CC] border border-white/[0.1] inline-flex items-center gap-1.5 transition-colors"
+                className="text-xs px-2.5 py-1.5 rounded-lg bg-[var(--pc-surface-1)] hover:bg-[var(--pc-surface-2)] text-[var(--pc-text)] border border-[var(--pc-border)] inline-flex items-center gap-1.5 transition-colors"
                 title={sidebarOpen ? 'Hide inspector panel' : 'Show inspector panel'}
               >
                 {sidebarOpen ? (
-                  <PanelRightClose className="w-3.5 h-3.5 text-[#9499A6]" />
+                  <PanelRightClose className="w-3.5 h-3.5 text-[var(--pc-text-secondary)]" />
                 ) : (
-                  <PanelRightOpen className="w-3.5 h-3.5 text-[#E8A23B]" />
+                  <PanelRightOpen className="w-3.5 h-3.5 text-[var(--pc-amber)]" />
                 )}
                 <span className="lg:hidden">{sidebarOpen ? 'Hide' : 'Panel'}</span>
               </button>
@@ -386,16 +384,15 @@ export function EditorPage() {
               readOnly={!canEdit}
             />
           ) : (
-            <div className="flex-1 flex items-center justify-center border border-white/[0.08] rounded-xl bg-[#07080B]">
-              <div className="w-6 h-6 border-2 border-[#E8A23B] border-t-transparent rounded-full animate-spin" />
+            <div className="flex-1 flex items-center justify-center border border-[var(--pc-border)] rounded-xl bg-[var(--pc-surface-code)]">
+              <div className="w-6 h-6 border-2 border-[var(--pc-amber)] border-t-transparent rounded-full animate-spin" />
             </div>
           )}
         </div>
 
-        {/* Inspector Drawer */}
         {sidebarOpen && (
-          <aside className="w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-white/[0.08] bg-[#0B0C10] p-3 flex flex-col gap-3 overflow-y-auto shrink-0 max-h-[50vh] lg:max-h-none">
-            <div className="grid grid-cols-5 gap-1 bg-[#111318] border border-white/[0.08] p-1 rounded-xl text-[11px]">
+          <aside className="w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-[var(--pc-border)] bg-[var(--pc-bg-elevated)] p-3 flex flex-col gap-3 overflow-y-auto shrink-0 max-h-[50vh] lg:max-h-none">
+            <div className="grid grid-cols-5 gap-1 bg-[var(--pc-surface-1)] border border-[var(--pc-border)] p-1 rounded-xl text-[11px]">
               {TABS.map(({ key, label, icon: Icon }) => {
                 const isActive = activeTab === key;
                 return (
@@ -403,13 +400,13 @@ export function EditorPage() {
                     key={key}
                     onClick={() => setActiveTab(key)}
                     className={`relative py-1.5 rounded-lg font-medium transition-colors flex flex-col sm:flex-row items-center justify-center gap-1 ${
-                      isActive ? 'text-[#090A0D]' : 'text-[#9499A6] hover:text-[#F2EFE9]'
+                      isActive ? 'text-[var(--pc-amber-ink)]' : 'text-[var(--pc-text-secondary)] hover:text-[var(--pc-text)]'
                     }`}
                   >
                     {isActive && (
                       <motion.span
                         layoutId="editor-sidebar-tab"
-                        className="absolute inset-0 rounded-lg bg-[#E8A23B]"
+                        className="absolute inset-0 rounded-lg bg-[var(--pc-amber)]"
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                       />
                     )}

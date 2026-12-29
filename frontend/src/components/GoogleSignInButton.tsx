@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useTheme } from '../contexts/themeContextDef';
 
 interface GoogleAccountsId {
   initialize: (config: {
@@ -34,6 +35,7 @@ export function GoogleSignInButton({
 }: GoogleSignInButtonProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const callbackRef = useRef(onCredential);
+  const { theme } = useTheme();
 
   useEffect(() => {
     callbackRef.current = onCredential;
@@ -55,7 +57,7 @@ export function GoogleSignInButton({
         },
       });
       gsi.renderButton(containerRef.current, {
-        theme: 'filled_black',
+        theme: theme === 'light' ? 'outline' : 'filled_black',
         size: 'large',
         width: 340,
         text,
@@ -83,16 +85,16 @@ export function GoogleSignInButton({
     return () => {
       script.removeEventListener('load', onLoad);
     };
-  }, [text]);
+  }, [text, theme]);
 
   if (!GOOGLE_CLIENT_ID) return null;
 
   return (
     <div className="mt-4">
       <div className="relative flex py-2 items-center">
-        <div className="flex-grow border-t border-gray-800" />
-        <span className="flex-shrink mx-3 text-xs text-gray-500 uppercase">or</span>
-        <div className="flex-grow border-t border-gray-800" />
+        <div className="flex-grow border-t border-[var(--pc-border)]" />
+        <span className="flex-shrink mx-3 text-xs text-[var(--pc-text-muted)] uppercase">or</span>
+        <div className="flex-grow border-t border-[var(--pc-border)]" />
       </div>
       <div ref={containerRef} className="flex justify-center mt-2" />
     </div>

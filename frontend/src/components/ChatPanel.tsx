@@ -44,22 +44,22 @@ export function ChatPanel({ yDoc, yChat, username }: ChatPanelProps) {
 
   return (
     <div className="pc-panel rounded-xl p-3.5 flex flex-col h-80">
-      <h3 className="font-mono-code text-xs uppercase tracking-wider text-[#9499A6] mb-2.5 inline-flex items-center gap-1.5">
-        <MessageSquare className="w-3.5 h-3.5 text-[#E8A23B]" /> Room Chat
+      <h3 className="font-mono-code text-xs uppercase tracking-wider text-[var(--pc-text-secondary)] mb-2.5 inline-flex items-center gap-1.5">
+        <MessageSquare className="w-3.5 h-3.5 text-[var(--pc-amber)]" /> Room Chat
       </h3>
       <div className="flex-1 overflow-y-auto space-y-2 pr-1">
         {messages.length === 0 ? (
-          <p className="text-xs text-[#5C6270]">No messages yet.</p>
+          <p className="text-xs text-[var(--pc-text-muted)]">No messages yet.</p>
         ) : (
           messages.map((m) => (
-            <div key={m.id} className="text-xs bg-[#07080B] border border-white/[0.06] rounded-lg p-2.5">
+            <div key={m.id} className="text-xs bg-[var(--pc-surface-code)] border border-[var(--pc-border)] rounded-lg p-2.5">
               <div className="flex items-center justify-between mb-0.5">
-                <span className="font-medium text-[#E8A23B]">{m.username}</span>
-                <span className="font-mono-code text-[10px] text-[#5C6270]">
+                <span className="font-medium text-[var(--pc-amber)]">{m.username}</span>
+                <span className="font-mono-code text-[10px] text-[var(--pc-text-muted)]">
                   {new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
-              <p className="text-[#EFECE6] whitespace-pre-wrap break-words">{m.text}</p>
+              <p className="text-[var(--pc-text)] whitespace-pre-wrap break-words">{m.text}</p>
             </div>
           ))
         )}
@@ -71,12 +71,12 @@ export function ChatPanel({ yDoc, yChat, username }: ChatPanelProps) {
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Message room..."
           maxLength={500}
-          className="flex-1 bg-[#07080B] border border-white/[0.08] rounded-lg px-2.5 py-2 text-xs text-[#F2EFE9] focus:border-[#E8A23B] focus:outline-none placeholder-[#5C6270]"
+          className="flex-1 bg-[var(--pc-surface-code)] border border-[var(--pc-border)] rounded-lg px-2.5 py-2 text-xs text-[var(--pc-text)] focus:border-[var(--pc-amber)] focus:outline-none placeholder-[var(--pc-text-muted)]"
         />
         <button
           type="submit"
           aria-label="Send message"
-          className="px-3 py-2 rounded-lg bg-[#E8A23B] hover:bg-[#f0b152] text-[#090A0D] text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+          className="px-3 py-2 rounded-lg bg-[var(--pc-amber)] hover:bg-[var(--pc-amber-hover)] text-[var(--pc-amber-ink)] text-xs font-semibold inline-flex items-center gap-1 transition-colors"
         >
           <Send className="w-3.5 h-3.5" />
         </button>

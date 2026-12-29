@@ -7,13 +7,13 @@ import { Awareness } from 'y-protocols/awareness';
 import { Lock } from 'lucide-react';
 import { LANGUAGE_CONFIG, type SupportedLanguage } from '../types';
 import { getUserColor } from '../services/collaborationService';
+import { useTheme } from '../contexts/themeContextDef';
 
-// Use the locally bundled Monaco Editor instead of downloading a second copy from CDN
 loader.config({ monaco });
 
-let themeRegistered = false;
-function ensurePlaitTheme() {
-  if (themeRegistered) return;
+let themesRegistered = false;
+function ensurePlaitThemes() {
+  if (themesRegistered) return;
   monaco.editor.defineTheme('plait-obsidian', {
     base: 'vs-dark',
     inherit: true,
@@ -37,7 +37,31 @@ function ensurePlaitTheme() {
       'editorWidget.border': '#252934',
     },
   });
-  themeRegistered = true;
+
+  monaco.editor.defineTheme('plait-alabaster', {
+    base: 'vs',
+    inherit: true,
+    rules: [
+      { token: 'comment', foreground: '7B8294', fontStyle: 'italic' },
+      { token: 'keyword', foreground: 'B45309' },
+      { token: 'string', foreground: '047857' },
+      { token: 'number', foreground: '1D4ED8' },
+      { token: 'type', foreground: '92400E' },
+    ],
+    colors: {
+      'editor.background': '#FAF8F4',
+      'editor.foreground': '#121318',
+      'editor.lineHighlightBackground': '#EFEAE0',
+      'editorLineNumber.foreground': '#9CA3B2',
+      'editorLineNumber.activeForeground': '#C97A10',
+      'editorCursor.foreground': '#C97A10',
+      'editor.selectionBackground': '#C97A1026',
+      'editorGutter.background': '#FAF8F4',
+      'editorWidget.background': '#FFFFFF',
+      'editorWidget.border': '#DDD6C7',
+    },
+  });
+  themesRegistered = true;
 }
 
 interface CollaborativeEditorProps {
@@ -63,16 +87,22 @@ export function CollaborativeEditor({
   wordWrap = 'on',
   minimap = false,
 }: CollaborativeEditorProps) {
+  const { theme } = useTheme();
   const [editorInstance, setEditorInstance] = useState<Parameters<OnMount>[0] | null>(null);
   const styleRef = useRef<HTMLStyleElement | null>(null);
 
   const handleEditorMount: OnMount = (editor) => {
-    ensurePlaitTheme();
-    monaco.editor.setTheme('plait-obsidian');
+    ensurePlaitThemes();
+    monaco.editor.setTheme(theme === 'light' ? 'plait-alabaster' : 'plait-obsidian');
     setEditorInstance(editor);
   };
 
-  // Bind Monaco model to Y.Text + Awareness cleanly whenever session changes
+  useEffect(() => {
+    if (!editorInstance) return;
+    ensurePlaitThemes();
+    monaco.editor.setTheme(theme === 'light' ? 'plait-alabaster' : 'plait-obsidian');
+  }, [editorInstance, theme]);
+
   useEffect(() => {
     if (!editorInstance) return;
     const model = editorInstance.getModel();
@@ -90,7 +120,6 @@ export function CollaborativeEditor({
     };
   }, [editorInstance, yText, awareness]);
 
-  // Keep Monaco syntax highlighting aligned with room language
   useEffect(() => {
     if (!editorInstance) return;
     const model = editorInstance.getModel();
@@ -102,7 +131,6 @@ export function CollaborativeEditor({
     }
   }, [editorInstance, language]);
 
-  // Dynamically generate per-client remote cursor & label styles
   useEffect(() => {
     const styleEl = document.createElement('style');
     styleEl.setAttribute('data-plaitcode-cursors', 'true');
@@ -155,18 +183,18 @@ export function CollaborativeEditor({
   }, [awareness]);
 
   return (
-    <div className="h-full w-full rounded-xl overflow-hidden border border-white/[0.08] bg-[#07080B] relative shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+    <div className="h-full w-full rounded-xl overflow-hidden border border-[var(--pc-border)] bg-[var(--pc-surface-code)] relative">
       {readOnly && (
-        <div className="bg-[#1B150A] border-b border-[#E8A23B]/25 px-3 py-1.5 text-[11px] font-mono-code text-[#F5C97B] flex items-center gap-2">
-          <Lock className="w-3 h-3 text-[#E8A23B]" />
+        <div className="bg-[var(--pc-amber)]/15 border-b border-[var(--pc-amber)]/30 px-3 py-1.5 text-[11px] font-mono-code text-[var(--pc-text)] flex items-center gap-2">
+          <Lock className="w-3 h-3 text-[var(--pc-amber)]" />
           <span>Host-only editing mode is enabled (read-only)</span>
         </div>
       )}
       <Editor
         height={readOnly ? 'calc(100% - 30px)' : '100%'}
         language={LANGUAGE_CONFIG[language].monacoId}
-        theme="vs-dark"
-        beforeMount={() => ensurePlaitTheme()}
+        theme={theme === 'light' ? 'plait-alabaster' : 'plait-obsidian'}
+        beforeMount={() => ensurePlaitThemes()}
         onMount={handleEditorMount}
         options={{
           readOnly,

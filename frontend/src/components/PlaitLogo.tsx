@@ -24,24 +24,24 @@ export function PlaitLogo({
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
       <span
-        className={`${ICON_SIZES[size]} rounded-lg bg-[#14171F] border border-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center justify-center shrink-0`}
+        className={`${ICON_SIZES[size]} rounded-lg bg-[var(--pc-surface-2)] border border-[var(--pc-border-strong)] flex items-center justify-center shrink-0`}
       >
         <svg viewBox="0 0 32 32" fill="none" className="w-[72%] h-[72%]" aria-hidden="true">
           <path
             d="M7 24C7 15.5 16 15.5 16 8C16 15.5 25 15.5 25 24"
-            stroke="#E8A23B"
+            stroke="var(--pc-amber)"
             strokeWidth="2.8"
             strokeLinecap="round"
           />
           <path
             d="M7 8C7 16.5 16 16.5 16 24"
-            stroke="#F2EFE9"
+            stroke="var(--pc-text)"
             strokeWidth="2.8"
             strokeLinecap="round"
           />
           <path
             d="M25 8C25 13 20.8 15.5 18.2 17.5"
-            stroke="#34D399"
+            stroke="var(--pc-sage)"
             strokeWidth="2.8"
             strokeLinecap="round"
           />
@@ -50,13 +50,13 @@ export function PlaitLogo({
       {showWordmark && (
         <span className="flex flex-col leading-none">
           <span
-            className={`${TEXT_SIZES[size]} font-bold tracking-[-0.03em] text-[#F2EFE9]`}
+            className={`${TEXT_SIZES[size]} font-bold tracking-[-0.03em] text-[var(--pc-text)]`}
             style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif" }}
           >
-            Plait<span className="text-[#E8A23B]">Code</span>
+            Plait<span className="text-[var(--pc-amber)]">Code</span>
           </span>
           {subtitle && (
-            <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#7D8494] mt-1">
+            <span className="text-[10px] font-mono-code uppercase tracking-[0.16em] text-[var(--pc-text-muted)] mt-1">
               {subtitle}
             </span>
           )}
